@@ -1,0 +1,20 @@
+rules_version = '2';
+// Nur diese vier bestätigten E-Mail-Adressen dürfen lesen und schreiben.
+// Adressen klein schreiben und identisch zu config.js halten.
+// Kira später hier ergänzen (mit Komma in die Liste).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function family() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'claudia.ferber@gmx.net',
+          'juni.ferber@gmx.de',
+          'daniel.ferber@gmx.de'
+        ];
+    }
+    match /{document=**} {
+      allow read, write: if family();
+    }
+  }
+}

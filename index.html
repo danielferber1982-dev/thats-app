@@ -66,7 +66,7 @@ nav b#cChat{background:#ff3b30;color:#fff;font-weight:800;box-shadow:0 0 0 2px v
 <header class="top"><div class="in">
 <div class="brand"><h1>Thats App</h1>
 <div class="me"><div class="me" id="me"><span>Ich bin</span></div><button class="homeb" id="homeBtn" type="button" aria-pressed="false">Bin zuhause?</button><button class="inst" id="inst" type="button">Als App installieren</button></div></div>
-<nav id="nav"><a href="#wuerfel" data-t="wuerfel">Würfel</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#spiel" data-t="spiel">Klötzchen</a></nav>
+<nav id="nav"><a href="#wuerfel" data-t="wuerfel">Würfel</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#spiel" data-t="spiel">Klötzchen</a><a href="#floete" data-t="floete">Panflöte</a></nav>
 </div></header>
 <div id="status">Verbinde …</div>
 
@@ -324,6 +324,29 @@ details summary::-webkit-details-marker{display:none}
 </div>
 <p class="hint">Haus mit dem Finger anschubsen oder „Haus drehen“ tippen. Wie beim Glücksrad: Wessen Farbfeld an der Zunge stehen bleibt, der ist dran. Norden Claudia, Osten Juni, Süden Kira, Westen Daniel. Steht oben eine Aufgabe, landet sie direkt bei dieser Person unter Aufgaben.</p>
 </div>
+</section>
+<style>
+.fstage{position:relative;height:clamp(340px,calc(100svh - 230px),680px);margin-top:14px;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2a2a2a,#050505);box-shadow:0 14px 30px rgb(0 0 0/.3)}
+.frot{position:absolute;left:50%;top:50%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:16px 22px 14px;color:#f4f4f4;transform-origin:50% 50%}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.fhead b{font:800 26px/1.1 Manrope,sans-serif;letter-spacing:-.02em}
+.fhead small{display:block;color:#9a9a9a;font-size:14px;font-weight:600}
+.fplay{min-height:52px;padding:0 22px;border:0;border-radius:16px;background:linear-gradient(90deg,#ff5a4e,#ffc21a 35%,#17b897 68%,#4c7dff);color:#111;font-weight:800;font-size:18px}
+.fpipes{position:relative;display:flex;gap:5px;align-items:flex-start;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 4px 0}
+.pipe{position:relative;flex:1;border-radius:8px 8px 18px 18px;background:linear-gradient(90deg,#7a542a,#d9b574 22%,#f6e2b0 40%,#d3aa66 62%,#6e4a22);box-shadow:inset 0 -8px 12px rgb(0 0 0/.28),0 6px 10px rgb(0 0 0/.4);transition:filter .12s,transform .12s;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;cursor:pointer}
+.pipe::before{content:"";position:absolute;top:5px;left:20%;right:20%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#140b03 55%,#5a3a18)}
+.pipe::after{content:"";position:absolute;left:0;right:0;top:62%;height:4px;background:rgb(0 0 0/.2)}
+.pipe span{font:800 13px Manrope,sans-serif;color:#4a3214}
+.pipe.lit{filter:brightness(1.3) drop-shadow(0 0 14px #ffc21a);transform:translateY(4px)}
+.fband{position:absolute;left:-8px;right:-8px;height:16px;background:repeating-linear-gradient(135deg,#3b1f10 0 5px,#6b3a1d 5px 10px);border-radius:4px;pointer-events:none;box-shadow:0 2px 5px rgb(0 0 0/.55)}
+.fhint{color:#9a9a9a;font-size:14px;margin:0}
+</style>
+<section data-v="floete">
+<div class="fstage" id="fStage"><div class="frot" id="fRot">
+<div class="fhead"><div><b>Panflöte</b><small id="fMsg">Hirtenweise · eigene Melodie</small></div><button type="button" class="fplay" id="fPlay">▶ Hirtenweise spielen</button></div>
+<div class="fpipes" id="fPipes"><div class="fband" style="top:15%"></div><div class="fband" style="top:32%"></div></div>
+<p class="fhint">Tippe auf ein Rohr oder streiche mit dem Finger über die Rohre. Links tief, rechts hoch.</p>
+</div></div>
 </section>
 </main>
 
@@ -752,10 +775,11 @@ function applyHome() { if (homePending === null || !homeReady) return;
 function route() {
   const hh = location.hash.slice(1);
   if (hh === 'zuhause' || hh === 'weg') { homePending = hh === 'zuhause'; applyHome(); history.replaceState(null, '', '#wuerfel'); }
-  const t = ['wuerfel', 'einkauf', 'aufgaben', 'termine', 'chat', 'spiel'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'wuerfel';
+  const t = ['wuerfel', 'einkauf', 'aufgaben', 'termine', 'chat', 'spiel', 'floete'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'wuerfel';
   document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('show', s.dataset.v === t));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
   if (t === 'spiel') gShow(); else gPause(true);
+  if (t === 'floete') fShow(); else fStopMel();
   if (t === 'chat') { seenChat(); requestAnimationFrame(() => scrollChat(true)); }
   if (t === 'wuerfel') { if (!three) three = initDice(); else three.then(x => x && x.run(true)); }
   else three?.then(x => x && x.run(false));
@@ -901,6 +925,70 @@ async function initDice() {
     else if (st === 'installed' && d.install.open) { b.textContent = 'In der App öffnen'; b.classList.add('show'); b.onclick = () => d.install.open(); }
   } catch {}
 })();
+
+// ---------- Panflöte
+const FN = [['D', 293.66], ['E', 329.63], ['F', 349.23], ['G', 392], ['A', 440], ['B', 466.16], ['C', 523.25], ['d', 587.33], ['e', 659.25], ['f', 698.46], ['g', 783.99], ['a', 880]];
+// Eigene Hirtenweise in d-Moll: [Rohr, Schläge]
+const MEL = [[4, 2], [7, 1], [8, 1], [9, 3], [8, 1], [7, 2], [6, 1], [4, 1], [7, 4],
+  [9, 2], [10, 1], [11, 1], [10, 2], [9, 1], [8, 1], [9, 3], [7, 1], [8, 4],
+  [4, 2], [6, 1], [7, 1], [8, 2], [9, 1], [8, 1], [7, 2], [6, 1], [5, 1], [4, 4],
+  [7, 1], [8, 1], [9, 2], [11, 2], [10, 1], [9, 1], [8, 2], [6, 2], [7, 6]];
+const fPipes = FN.map(([n], i) => { const p = document.createElement('div'); p.className = 'pipe'; p.dataset.i = i; p.style.height = (100 - i * 5.3) + '%'; p.innerHTML = `<span>${n}</span>`; $('fPipes').appendChild(p); return p; });
+let fBus = null, fNoise = null, fMel = null, fTO = [], fLive = null, fCurP = -1;
+function fInit() {
+  if (fBus || !actx) return;
+  fBus = actx.createGain(); fBus.gain.value = 0.9;
+  const dl = actx.createDelay(1), fb = actx.createGain(), lp = actx.createBiquadFilter(), wet = actx.createGain();
+  dl.delayTime.value = 0.27; fb.gain.value = 0.33; lp.type = 'lowpass'; lp.frequency.value = 2400; wet.gain.value = 0.35;
+  fBus.connect(actx.destination); fBus.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(actx.destination);
+  const n = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; fNoise = n;
+}
+function fVoice(f, t, out) {
+  const g = actx.createGain(), o = actx.createOscillator(), o2 = actx.createOscillator(), g2 = actx.createGain(), lfo = actx.createOscillator(), lg = actx.createGain(), ns = actx.createBufferSource(), bp = actx.createBiquadFilter(), ng = actx.createGain();
+  o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.value = 0.1;
+  lfo.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.007, t + 0.45); lfo.connect(lg); lg.connect(o.frequency);
+  ns.buffer = fNoise; ns.loop = true; bp.type = 'bandpass'; bp.frequency.value = f * 1.5; bp.Q.value = 1.2;
+  ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(0.25, t + 0.03); ng.gain.exponentialRampToValueAtTime(0.05, t + 0.25);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.07); g.gain.setTargetAtTime(0.24, t + 0.1, 0.3);
+  o.connect(g); o2.connect(g2); g2.connect(g); ns.connect(bp); bp.connect(ng); ng.connect(g); g.connect(out);
+  const src = [o, o2, lfo, ns]; src.forEach(x => x.start(t));
+  return { end(t2, now) { if (now) { if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(t2); else { g.gain.cancelScheduledValues(t2); g.gain.setValueAtTime(g.gain.value, t2); } }
+    g.gain.setTargetAtTime(0.0001, t2, 0.07); src.forEach(x => { try { x.stop(t2 + 0.6); } catch {} }); } };
+}
+const fLit = (i, on) => fPipes[i]?.classList.toggle('lit', on);
+const fBtn = () => { $('fPlay').textContent = fMel ? '■ Stopp' : '▶ Hirtenweise spielen'; };
+function fPlay() {
+  unlock();
+  if (!actx || actx.state !== 'running') { $('fMsg').textContent = 'Tippe auf „Hirtenweise spielen“'; return; }
+  fInit(); fStopMel();
+  const out = actx.createGain(); out.connect(fBus); fMel = out;
+  const bt = 60 / 66, t0 = actx.currentTime; let t = t0 + 0.25;
+  for (const [i, b] of MEL) { const d = b * bt; fVoice(FN[i][1], t, out).end(t + d - 0.06);
+    const ms = (t - t0) * 1000; fTO.push(setTimeout(() => fLit(i, true), ms), setTimeout(() => fLit(i, false), ms + d * 1000 - 70)); t += d; }
+  fTO.push(setTimeout(() => { fMel = null; fBtn(); }, (t - t0) * 1000 + 400));
+  $('fMsg').textContent = 'Hirtenweise · eigene Melodie'; fBtn();
+}
+function fStopMel() {
+  fTO.forEach(clearTimeout); fTO = []; fPipes.forEach(p => p.classList.remove('lit'));
+  if (fMel && actx) { const g = fMel; g.gain.setTargetAtTime(0, actx.currentTime, 0.05); setTimeout(() => g.disconnect(), 500); }
+  fMel = null; fBtn();
+}
+$('fPlay').addEventListener('click', () => { if (fMel) fStopMel(); else fPlay(); });
+function fLayout() {
+  const st = $('fStage'), r = $('fRot'), W = st.clientWidth, H = st.clientHeight; if (!W || !H) return;
+  const rot = H > W; r.style.width = (rot ? H : W) + 'px'; r.style.height = (rot ? W : H) + 'px';
+  r.style.transform = `translate(-50%,-50%) rotate(${rot ? 90 : 0}deg)`;
+}
+function fShow() { requestAnimationFrame(fLayout); setTimeout(() => { if (location.hash === '#floete' && !fMel) fPlay(); }, 350); }
+addEventListener('resize', () => { if (location.hash === '#floete') fLayout(); });
+// Selbst spielen: tippen oder über die Rohre streichen
+const fAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pipe'); return el ? +el.dataset.i : -1; };
+function fOn(i) { if (i === fCurP) return; fOff(); fCurP = i; if (i < 0 || !actx) return; fInit(); fLive = fVoice(FN[i][1], actx.currentTime, fBus); fLit(i, true); }
+function fOff() { if (fLive && actx) fLive.end(actx.currentTime, true); if (fCurP >= 0) fLit(fCurP, false); fLive = null; fCurP = -1; }
+let fDown = false;
+$('fPipes').addEventListener('pointerdown', e => { e.preventDefault(); unlock(); if (fMel) fStopMel(); fDown = true; $('fPipes').setPointerCapture(e.pointerId); fOn(fAt(e)); });
+$('fPipes').addEventListener('pointermove', e => { if (fDown) fOn(fAt(e)); });
+for (const x of ['pointerup', 'pointercancel']) $('fPipes').addEventListener(x, () => { fDown = false; fOff(); });
 
 // ---------- Start
 route();

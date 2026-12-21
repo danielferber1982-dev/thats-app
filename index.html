@@ -31,7 +31,7 @@ button{cursor:pointer}
 .top{background:var(--ink);color:var(--inv);border-top:6px solid;border-image:linear-gradient(90deg,#ff5a4e 0 25%,#ffc21a 25% 50%,#17b897 50% 75%,#4c7dff 75%) 1}
 .top .in{max-width:880px;margin:0 auto;padding:22px 18px 0}
 .brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{margin:0;font:800 clamp(32px,7vw,46px)/1.05 Manrope,sans-serif;letter-spacing:-.03em}
+h1{margin:0;font:800 clamp(24px,5.5vw,32px)/1.05 Manrope,sans-serif;letter-spacing:-.02em}
 .me{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px}
 .me span{opacity:.6}
 .me button{position:relative;width:46px;height:46px;border-radius:99px;border:3px solid transparent;background:color-mix(in srgb,var(--p) 42%,#000);color:#fff;font-weight:800;font-size:21px;font-family:Manrope,sans-serif;text-shadow:0 1px 2px rgb(0 0 0/.55);transition:background .2s,transform .2s}
@@ -64,9 +64,9 @@ nav b#cChat{background:#ff3b30;color:#fff;font-weight:800;box-shadow:0 0 0 2px v
 #status{font-size:15px;color:var(--mut);max-width:880px;margin:10px auto 0;padding:0 18px;min-height:20px}
 </style>
 <header class="top"><div class="in">
-<div class="brand"><h1>Thats App</h1>
+<div class="brand"><h1>thats app</h1>
 <div class="me"><div class="me" id="me"><span>Ich bin</span></div><button class="homeb" id="homeBtn" type="button" aria-pressed="false">Bin zuhause?</button><button class="inst" id="inst" type="button">Als App installieren</button></div></div>
-<nav id="nav"><a href="#wuerfel" data-t="wuerfel">Würfel</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#spiel" data-t="spiel">Klötzchen</a><a href="#floete" data-t="floete">Panflöte</a></nav>
+<nav id="nav"><a href="#wuerfel" data-t="wuerfel">Home</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#spiel" data-t="spiel">Klötzchen</a><a href="#floete" data-t="floete">Panflöte</a></nav>
 </div></header>
 <div id="status">Verbinde …</div>
 
@@ -158,9 +158,9 @@ details summary::-webkit-details-marker{display:none}
 </section>
 
 <style>
-#fEv{grid-template-columns:auto auto minmax(0,1fr)}
+#fEv{grid-template-columns:minmax(0,1fr) auto}
 #fEv #evTitle{grid-column:1/-1}
-#evTime{min-height:60px;border:2px solid var(--line);border-radius:16px;background:var(--soft);padding:0 10px;font:700 18px Manrope,sans-serif;width:118px}
+#evTime{min-height:60px;border:2px solid var(--line);border-radius:16px;background:var(--soft);padding:0 14px;font:700 18px Manrope,sans-serif;width:100%;-webkit-appearance:none;appearance:none;display:flex;align-items:center}
 .lbl2{grid-column:1/-1;font-size:14px;font-weight:800;color:var(--mut);margin-top:4px}
 .week{display:grid;gap:12px;margin-top:22px}
 .day7{border:2px solid var(--line);border-radius:20px;padding:12px 16px 10px;display:grid;gap:4px}
@@ -176,11 +176,12 @@ details summary::-webkit-details-marker{display:none}
 </style>
 <section data-v="termine">
 <form class="add" id="fEv">
+<div class="lbl2">Für wen</div><div class="chips" id="evWho"></div>
 <input type="text" id="evTitle" placeholder="Neuer Termin, z. B. Zahnarzt" autocomplete="off" aria-label="Termin">
+<div class="lbl2">Tag</div><div class="chips" id="evDay"></div>
+<div class="lbl2">Uhrzeit (optional)</div>
 <input type="time" id="evTime" aria-label="Uhrzeit (optional)">
 <button class="go" aria-label="Termin eintragen">+</button>
-<div class="lbl2">Tag</div><div class="chips" id="evDay"></div>
-<div class="lbl2">Für wen</div><div class="chips" id="evWho"></div>
 </form>
 <div class="week" id="week"></div>
 </section>
@@ -223,24 +224,24 @@ details summary::-webkit-details-marker{display:none}
 </section>
 
 <style>
-.game{display:grid;gap:12px;margin-top:14px;justify-items:center}
+.game{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:start;gap:10px;margin-top:8px}
 .gboard{position:relative;justify-self:center;border-radius:18px;overflow:hidden;background:#0d0d0d;box-shadow:0 0 0 4px var(--ink),0 14px 30px rgb(0 0 0/.3)}
 #gc{display:block;touch-action:none}
 .gover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:rgb(0 0 0/.72);color:#fff;text-align:center;padding:16px}
 .gover[hidden]{display:none}
 .gover b{font:800 26px/1.2 Manrope,sans-serif}
-.gside{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;order:-1}
-.gstat{border:2px solid var(--line);border-radius:16px;padding:6px 12px;min-width:84px;display:grid;align-content:center}
+.gside{display:flex;flex-direction:column;gap:6px;width:min(130px,32vw)}
+.gstat{border:2px solid var(--line);border-radius:14px;padding:4px 10px;display:grid;align-content:center}
 .gstat small{display:block;color:var(--mut);font-size:13px;font-weight:700}
-.gstat b{font:800 24px/1.2 Manrope,sans-serif;overflow-wrap:anywhere}
+.gstat b{font:800 20px/1.2 Manrope,sans-serif;overflow-wrap:anywhere}
 #gBest{font-size:17px}
-#gNext{display:block;width:52px;height:52px}
-.gpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:460px;margin:18px auto 10px;user-select:none;-webkit-user-select:none}
-.gpad button{min-height:84px;border:0;border-radius:20px;background:var(--ink);color:var(--inv);font-size:36px;line-height:1;display:grid;place-content:center;gap:2px;font-weight:800;touch-action:manipulation}
+#gNext{display:block;width:40px;height:40px}
+.gpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:460px;margin:10px auto 6px;user-select:none;-webkit-user-select:none}
+.gpad button{min-height:58px;border:0;border-radius:18px;background:var(--ink);color:var(--inv);font-size:28px;line-height:1;display:grid;place-content:center;gap:2px;font-weight:800;touch-action:manipulation}
 .gpad button:active{transform:scale(.95)}
 .gpad small{font-size:13px;font-weight:700;opacity:.7}
 .gpad span{display:block}
-.gpad .gdrop{grid-column:1/-1;min-height:70px;font-size:22px;background:linear-gradient(90deg,#ff5a4e,#ffc21a 35%,#17b897 68%,#4c7dff);color:#111}
+.gpad .gdrop{grid-column:1/-1;min-height:50px;font-size:19px;background:linear-gradient(90deg,#ff5a4e,#ffc21a 35%,#17b897 68%,#4c7dff);color:#111}
 </style>
 <section data-v="spiel">
 <div class="game">
@@ -292,12 +293,29 @@ details summary::-webkit-details-marker{display:none}
 .hline b{color:color-mix(in srgb,var(--p) 70%,var(--ink))}
 .clock svg{width:min(460px,92vw);height:auto;filter:drop-shadow(0 14px 22px rgb(0 0 0/.35))}
 .cdate{font:800 24px/1.2 Manrope,sans-serif;color:var(--ink);text-align:center}
+.dice>.hometop{order:-3}.dice>.pinw{order:-2}.dice>.clock{order:-1}
+.pinw{border-radius:20px;padding:12px 14px 14px;background:light-dark(#efe6d6,#1a1612);display:grid;gap:10px}
+.pinw>b{font:800 19px/1.2 Manrope,sans-serif}
+.pinf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.pinf input{min-height:50px;border:0;border-radius:14px;background:var(--bg);padding:0 14px;font-size:17px;font-weight:600}
+.pinf .go{min-height:50px;min-width:54px;font-size:22px;padding:0 12px}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.pins .empty{padding:4px 0;font-size:16px}
+.pin{position:relative;padding:22px 12px 10px;border-radius:4px;background:color-mix(in srgb,var(--p,#ffc21a) 30%,light-dark(#fffdf6,#26231d));box-shadow:0 4px 10px rgb(0 0 0/.15);transform:rotate(var(--r,0deg));animation:in .25s ease}
+.pin::before{content:"";position:absolute;top:6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:99px;background:radial-gradient(circle at 35% 35%,#fff9,transparent 45%),var(--p,#ff5a4e);box-shadow:0 2px 3px rgb(0 0 0/.4)}
+.pin p{margin:0;font-weight:700;font-size:17px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+.pin small{display:block;margin-top:6px;color:var(--mut);font-size:13px;font-weight:600}
+.pdel{position:absolute;top:2px;right:2px;min-width:34px;height:34px;border:0;border-radius:10px;background:none;color:var(--mut);font-size:22px;line-height:1}
+.pdel.sure{font-size:13px;font-weight:800;background:#ff3b30;color:#fff;padding:0 8px}
 </style>
 <section data-v="wuerfel">
 <div class="dice">
 <div class="hometop">
 <a class="lastmsg" href="#chat" id="lastMsg"><small>Letzte Nachricht</small><div id="lmBody">Noch keine Nachrichten</div></a>
 </div>
+<div class="pinw"><b>Pinnwand</b>
+<form class="pinf" id="fPin"><input type="text" id="pinText" placeholder="Info anheften, z. B. Handwerker kommt Dienstag" maxlength="240" autocomplete="off" aria-label="Info für die Pinnwand"><button class="go" aria-label="Anheften">📌</button></form>
+<div class="pins" id="pins"></div></div>
 <form class="add" id="fDice" style="margin:0">
 <input type="text" id="diceTask" placeholder="Wofür wird gewürfelt? z. B. Müll rausbringen" autocomplete="off" aria-label="Aufgabe für den Würfel">
 <button class="go" type="submit" aria-label="Drehen">↻</button>
@@ -312,7 +330,7 @@ details summary::-webkit-details-marker{display:none}
 <circle cx="100" cy="100" r="91" fill="none" stroke="#9a9a9a" stroke-width="1.6"/>
 <circle cx="100" cy="100" r="89" fill="#0a0a0a"/>
 <g id="ticks"></g>
-<text x="100" y="136" fill="#f4f4f4" font-family="Manrope,sans-serif" font-weight="700" font-size="7" text-anchor="middle" letter-spacing="1">Thats App</text>
+<text x="100" y="136" fill="#f4f4f4" font-family="Manrope,sans-serif" font-weight="700" font-size="7" text-anchor="middle" letter-spacing="1">thats app</text>
 <g id="hH"><rect x="96.8" y="54" width="6.4" height="54" rx="1.2" fill="#f4f4f4"/></g>
 <g id="hM"><rect x="97.8" y="24" width="4.4" height="84" rx="1" fill="#f4f4f4"/></g>
 <g id="hS"><rect x="99.2" y="18" width="1.6" height="102" rx=".8" fill="#ffc400"/></g>
@@ -365,7 +383,7 @@ details summary::-webkit-details-marker{display:none}
 .or{opacity:.5;font-size:14px}
 .gbtn{min-height:52px;padding:0 22px;border-radius:16px;border:2px solid #fff;background:none;color:#fff;font-weight:800;font-size:17px}
 </style>
-<div class="login" id="login" hidden><div><h1>Thats App</h1><p id="loginMsg">Bitte anmelden.</p>
+<div class="login" id="login" hidden><div><h1>thats app</h1><p id="loginMsg">Bitte anmelden.</p>
 <form id="mailForm" class="mailf"><input type="email" id="lgMail" placeholder="E-Mail-Adresse" autocomplete="email" required><input type="password" id="lgPw" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password" minlength="6" required>
 <button class="spin" id="lgIn">Anmelden</button><div class="lrow"><button type="button" class="lnk" id="lgNew">Erstes Mal? Konto anlegen</button><button type="button" class="lnk" id="lgReset">Passwort vergessen</button></div></form>
 <button type="button" class="lnk" id="verifyBtn" hidden>Ich habe den Link bestätigt</button>
@@ -521,9 +539,26 @@ function addItems(raw) {
 $('fItem').addEventListener('submit', e => { e.preventDefault(); const t = $('itemText').value.trim(); if (!t) return; addItems(t); $('itemText').focus(); });
 // Spracheingabe
 let dict = null, micT = 'item';
+function webDict() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
+  let r = null, on = false; const h = { p() {}, f() {}, s() {} };
+  return {
+    onPartial(f) { h.p = f; }, onFinal(f) { h.f = f; }, onState(f) { h.s = f; },
+    active: () => on,
+    start() { return new Promise((res, rej) => { try {
+      r = new SR(); r.lang = 'de-DE'; r.interimResults = true; r.continuous = true; let why = 'stopped';
+      r.onstart = () => { on = true; h.s({ state: 'listening' }); res(); };
+      r.onresult = e => { let it = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) h.f({ text: x[0].transcript.trim() + ' ' }); else it += x[0].transcript; } h.p({ text: it }); };
+      r.onerror = e => { why = /not-allowed/.test(e.error) ? 'not_granted' : /no-speech|aborted/.test(e.error) ? 'stopped' : 'upstream_error'; if (!on) rej({ code: why }); };
+      r.onend = () => { const was = on; on = false; h.p({ text: '' }); if (was) h.s({ state: 'idle', reason: why }); };
+      r.start(); } catch { rej({ code: 'unavailable' }); } }); },
+    stop() { try { r?.stop(); } catch {} return Promise.resolve(); }
+  };
+}
 const MIC = { item: { btn: 'mic', field: 'itemText', live: 'micLive' }, chat: { btn: 'micChat', field: 'chatText', live: 'chatLive' } };
 (async () => {
   try { dict = await window.claude?.use?.('dictation'); } catch { dict = null; }
+  if (!dict) dict = webDict();
   if (!dict) { $('micHint').hidden = false; return; }
   $('mic').hidden = false; $('micChat').hidden = false;
   dict.onPartial(({ text }) => { $(MIC[micT].live).textContent = text ? '„' + text + '“' : ''; });
@@ -718,10 +753,11 @@ function gEnd() { gRun = false; gOverF = true; gDraw();
 function gPause(p) { if (gOverF || !gB) return;
   if (p && gRun) { gRun = false; $('gMsg').textContent = 'Pause'; $('gStart').textContent = 'Weiter'; $('gOver').hidden = false; }
   else if (!p && !gRun) { gRun = true; $('gOver').hidden = true; gLast = performance.now(); requestAnimationFrame(gLoop); } }
-function gSize() { const w = $('gWrap').parentElement.clientWidth - 8, hgt = innerHeight * 0.68;
-  gCs = Math.max(16, Math.min(44, Math.floor(Math.min(w / gN, hgt / gH)))); const dpr = Math.min(devicePixelRatio || 1, 2);
+function gSize() { const w = $('gWrap').parentElement.clientWidth - document.querySelector('.gside').offsetWidth - 18,
+    hgt = Math.max(220, innerHeight - document.querySelector('header').offsetHeight - $('status').offsetHeight - $('gPad').offsetHeight - 56);
+  gCs = Math.max(11, Math.min(44, Math.floor(Math.min(w / gN, hgt / gH)))); const dpr = Math.min(devicePixelRatio || 1, 2);
   gCv.width = gN * gCs * dpr; gCv.height = gH * gCs * dpr; gCv.style.width = gN * gCs + 'px'; gCv.style.height = gH * gCs + 'px'; gCx.setTransform(dpr, 0, 0, dpr, 0, 0); gDraw(); }
-function gShow() { requestAnimationFrame(gSize); }
+function gShow() { scrollTo(0, 0); requestAnimationFrame(gSize); }
 addEventListener('resize', () => { if (location.hash === '#spiel') gSize(); });
 $('gStart').addEventListener('click', gStart);
 gCv.addEventListener('pointerdown', e => { if (gRun) { e.preventDefault(); gTurn(); } });
@@ -997,6 +1033,21 @@ $('fPipes').addEventListener('pointerdown', e => { e.preventDefault(); unlock();
 $('fPipes').addEventListener('pointermove', e => { if (fDown) fOn(fAt(e)); });
 for (const x of ['pointerup', 'pointercancel']) $('fPipes').addEventListener(x, () => { fDown = false; fOff(); });
 
+// ---------- Pinnwand
+let pins = [];
+const pinRot = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return ((Math.abs(h) % 5) - 2) * 0.8; };
+function drawPins() {
+  const a = pins.slice().sort((x, y) => y.at - x.at);
+  $('pins').innerHTML = a.map(o => `<div class="pin p-${esc(o.by)}" data-id="${esc(o.id)}" style="--r:${pinRot(o.id)}deg"><p>${esc(o.text)}</p><small>${esc(o.by || 'Jemand')} · ${when(o.at)}</small><button type="button" class="pdel" aria-label="Zettel abnehmen">×</button></div>`).join('') || '<div class="empty">Noch nichts angepinnt.</div>';
+}
+$('fPin').addEventListener('submit', e => { e.preventDefault(); const t = $('pinText').value.trim(); if (!t) return;
+  if (!me) { status('Tippe oben zuerst auf deinen Buchstaben.'); return; }
+  store.set('pins', { id: uid(), text: t, by: me, at: Date.now() }); chime(); $('pinText').value = ''; });
+$('pins').addEventListener('click', e => { const b = e.target.closest('.pdel'), p = e.target.closest('.pin'); if (!b || !p) return;
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Löschen?'; setTimeout(() => { b.classList.remove('sure'); b.textContent = '×'; }, 3000); return; }
+  store.del('pins', p.dataset.id); });
+drawPins();
+
 // ---------- Start
 route();
 status();
@@ -1006,6 +1057,7 @@ const start = () => {
   store.sub('chores', a => { chores = a; drawChores(); });
   store.sub('chat', a => { msgs = a; drawChat(); });
   store.sub('events', a => { events = a; drawWeek(); });
+  store.sub('pins', a => { pins = a; drawPins(); });
   store.sub('home', a => { homes = a; drawMe(); });
   store.sub('state', a => { crownState = a.find(x => x.id === 'crown') || null; hiscore = a.find(x => x.id === 'hiscore') || null; showBest(); drawMe(); const s = a.find(x => x.id === 'dice'); if (!s) return; window.__dice = s; if (onDice) onDice(s); else if (s.rid !== lastDice) { lastDice = null; showResult(s); } });
 };

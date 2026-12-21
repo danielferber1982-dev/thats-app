@@ -358,10 +358,12 @@ details summary::-webkit-details-marker{display:none}
 .pipe.lit{filter:brightness(1.3) drop-shadow(0 0 14px #ffc21a);transform:translateY(4px)}
 .fband{position:absolute;left:-8px;right:-8px;height:16px;background:repeating-linear-gradient(135deg,#3b1f10 0 5px,#6b3a1d 5px 10px);border-radius:4px;pointer-events:none;box-shadow:0 2px 5px rgb(0 0 0/.55)}
 .fhint{color:#9a9a9a;font-size:14px;margin:0}
+.fctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#fSong{min-height:52px;border-radius:16px;border:2px solid #444;background:#151515;color:#f4f4f4;padding:0 12px;font:700 16px Manrope,sans-serif}
 </style>
 <section data-v="floete">
 <div class="fstage" id="fStage"><div class="frot" id="fRot">
-<div class="fhead"><div><b>Panflöte</b><small id="fMsg">Hirtenweise · eigene Melodie</small></div><button type="button" class="fplay" id="fPlay">▶ Hirtenweise spielen</button></div>
+<div class="fhead"><div><b>Panflöte</b><small id="fMsg"></small></div><div class="fctl"><select id="fSong" aria-label="Lied auswählen"><option value="hirte">Hirtenweise</option><option value="land">Kein schöner Land</option></select><button type="button" class="fplay" id="fPlay">▶ Spielen</button></div></div>
 <div class="fpipes" id="fPipes"><div class="fband" style="top:15%"></div><div class="fband" style="top:32%"></div></div>
 <p class="fhint">Tippe auf ein Rohr oder streiche mit dem Finger über die Rohre. Links tief, rechts hoch.</p>
 </div></div>
@@ -970,13 +972,22 @@ async function initDice() {
 })();
 
 // ---------- Panflöte
-const FN = [['D', 293.66], ['E', 329.63], ['F', 349.23], ['G', 392], ['A', 440], ['B', 466.16], ['C', 523.25], ['d', 587.33], ['e', 659.25], ['f', 698.46], ['g', 783.99], ['a', 880]];
-// Eigene Hirtenweise in d-Moll: [Rohr, Schläge]
-const MEL = [[4, 2], [7, 1], [8, 1], [9, 3], [8, 1], [7, 2], [6, 1], [4, 1], [7, 4],
-  [9, 2], [10, 1], [11, 1], [10, 2], [9, 1], [8, 1], [9, 3], [7, 1], [8, 4],
-  [4, 2], [6, 1], [7, 1], [8, 2], [9, 1], [8, 1], [7, 2], [6, 1], [5, 1], [4, 4],
-  [7, 1], [8, 1], [9, 2], [11, 2], [10, 1], [9, 1], [8, 2], [6, 2], [7, 6]];
-const fPipes = FN.map(([n], i) => { const p = document.createElement('div'); p.className = 'pipe'; p.dataset.i = i; p.style.height = (100 - i * 5.3) + '%'; p.innerHTML = `<span>${n}</span>`; $('fPipes').appendChild(p); return p; });
+const FN = [['C', 261.63], ['D', 293.66], ['E', 329.63], ['F', 349.23], ['G', 392], ['A', 440], ['B', 466.16], ['c', 523.25], ['d', 587.33], ['e', 659.25], ['f', 698.46], ['g', 783.99], ['a', 880]];
+// Lieder: [Rohr, Schläge]
+const SONGS = {
+  hirte: { sub: 'Hirtenweise · eigene Melodie', bpm: 66, n: [[5, 2], [8, 1], [9, 1], [10, 3], [9, 1], [8, 2], [7, 1], [5, 1], [8, 4],
+    [10, 2], [11, 1], [12, 1], [11, 2], [10, 1], [9, 1], [10, 3], [8, 1], [9, 4],
+    [5, 2], [7, 1], [8, 1], [9, 2], [10, 1], [9, 1], [8, 2], [7, 1], [6, 1], [5, 4],
+    [8, 1], [9, 1], [10, 2], [12, 2], [11, 1], [10, 1], [9, 2], [7, 2], [8, 6]] },
+  // Volkslied, A. W. von Zuccalmaglio 1840 (gemeinfrei), hier in F-Dur
+  land: { sub: 'Kein schöner Land · Volkslied (1840)', bpm: 84, n: [[0, .5], [0, .5], [0, .5],
+    [3, 1], [5, 1], [4, .5], [3, .5], [4, 1.5], [0, .5], [0, .5], [0, .5],
+    [3, 1], [5, 1], [4, .5], [3, .5], [4, 1.5], [5, .5], [3, .5], [4, .5],
+    [5, .5], [7, .5], [6, .5], [5, .5], [4, .5], [3, .5], [4, .5], [6, .5], [5, .5], [4, .5], [3, .5], [4, .5],
+    [5, 1.5], [5, .5], [3, .5], [4, .5],
+    [5, .5], [7, .5], [6, .5], [5, .5], [4, .5], [3, .5], [4, .5], [6, .5], [5, .5], [4, .5], [3, .5], [2, .5], [3, 3]] }
+};
+const fPipes = FN.map(([n], i) => { const p = document.createElement('div'); p.className = 'pipe'; p.dataset.i = i; p.style.height = (100 - i * 4.9) + '%'; p.innerHTML = `<span>${n}</span>`; $('fPipes').appendChild(p); return p; });
 let fBus = null, fNoise = null, fMel = null, fTO = [], fLive = null, fCurP = -1;
 function fInit() {
   if (fBus || !actx) return;
@@ -999,17 +1010,20 @@ function fVoice(f, t, out) {
     g.gain.setTargetAtTime(0.0001, t2, 0.07); src.forEach(x => { try { x.stop(t2 + 0.6); } catch {} }); } };
 }
 const fLit = (i, on) => fPipes[i]?.classList.toggle('lit', on);
-const fBtn = () => { $('fPlay').textContent = fMel ? '■ Stopp' : '▶ Hirtenweise spielen'; };
+const fBtn = () => { $('fPlay').textContent = fMel ? '■ Stopp' : '▶ Spielen'; };
+let fSong = SONGS[ls.get('ferber-song')] ? ls.get('ferber-song') : 'hirte';
+$('fSong').value = fSong; $('fMsg').textContent = SONGS[fSong].sub;
+$('fSong').addEventListener('change', () => { fSong = $('fSong').value; ls.set('ferber-song', fSong); $('fMsg').textContent = SONGS[fSong].sub; if (fMel) fPlay(); });
 function fPlay() {
   unlock();
-  if (!actx || actx.state !== 'running') { $('fMsg').textContent = 'Tippe auf „Hirtenweise spielen“'; return; }
+  if (!actx || actx.state !== 'running') { $('fMsg').textContent = 'Tippe auf „Spielen“'; return; }
   fInit(); fStopMel();
   const out = actx.createGain(); out.connect(fBus); fMel = out;
-  const bt = 60 / 66, t0 = actx.currentTime; let t = t0 + 0.25;
-  for (const [i, b] of MEL) { const d = b * bt; fVoice(FN[i][1], t, out).end(t + d - 0.06);
+  const S = SONGS[fSong], bt = 60 / S.bpm, t0 = actx.currentTime; let t = t0 + 0.25;
+  for (const [i, b] of S.n) { const d = b * bt; fVoice(FN[i][1], t, out).end(t + d - 0.06);
     const ms = (t - t0) * 1000; fTO.push(setTimeout(() => fLit(i, true), ms), setTimeout(() => fLit(i, false), ms + d * 1000 - 70)); t += d; }
   fTO.push(setTimeout(() => { fMel = null; fBtn(); }, (t - t0) * 1000 + 400));
-  $('fMsg').textContent = 'Hirtenweise · eigene Melodie'; fBtn();
+  $('fMsg').textContent = SONGS[fSong].sub; fBtn();
 }
 function fStopMel() {
   fTO.forEach(clearTimeout); fTO = []; fPipes.forEach(p => p.classList.remove('lit'));

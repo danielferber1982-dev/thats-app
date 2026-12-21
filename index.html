@@ -48,6 +48,7 @@ h1{margin:0;font:800 clamp(24px,5.5vw,32px)/1.05 Manrope,sans-serif;letter-spaci
 @keyframes glow{50%{box-shadow:0 0 0 3px #ff1f1f,0 0 22px 8px rgb(255 31 31/.95)}}
 .crown{position:absolute;left:50%;top:-19px;width:30px;height:22px;transform:translateX(-50%) rotate(-10deg);filter:drop-shadow(0 2px 3px rgb(0 0 0/.45));pointer-events:none;animation:crown .5s ease}
 @keyframes crown{from{transform:translate(-50%,-10px) rotate(-30deg) scale(.4);opacity:0}}
+.medal{position:absolute;left:50%;top:27px;width:40px;height:46px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 2px rgb(0 0 0/.5));z-index:1}
 .crown.silver{left:auto;right:-15px;top:-13px;width:24px;height:18px;transform:rotate(24deg);animation:crown2 .5s ease}
 @keyframes crown2{from{transform:translateY(-10px) rotate(50deg) scale(.4);opacity:0}}
 .me{padding-top:12px}
@@ -65,7 +66,7 @@ nav b#cChat{background:#ff3b30;color:#fff;font-weight:800;box-shadow:0 0 0 2px v
 </style>
 <header class="top"><div class="in">
 <div class="brand"><h1>thats app</h1>
-<div class="me"><div class="me" id="me"><span>Ich bin</span></div><button class="homeb" id="homeBtn" type="button" aria-pressed="false">Bin zuhause?</button><button class="inst" id="inst" type="button">Als App installieren</button></div></div>
+<div class="me"><div class="me" id="me"><span>Ich bin</span></div><button class="inst" id="inst" type="button">Als App installieren</button></div></div>
 <nav id="nav"><a href="#wuerfel" data-t="wuerfel">Home</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#spiel" data-t="spiel">Klötzchen</a><a href="#floete" data-t="floete">Panflöte</a></nav>
 </div></header>
 <div id="status">Verbinde …</div>
@@ -200,7 +201,7 @@ details summary::-webkit-details-marker{display:none}
 .msg img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin:2px 0 4px}
 .msg time{display:block;text-align:right;font-size:12px;color:var(--mut);margin-top:2px}
 .tick{display:inline-block;margin-left:4px;vertical-align:-1px;color:var(--mut)}.tick.read{color:#34b7f1}.tick svg{display:block}
-.cbar{position:sticky;bottom:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.cbar{position:sticky;bottom:0;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
 .cbar input[type=text]{min-height:52px;border:0;border-radius:99px;background:var(--bg);padding:0 20px;font-size:18px;box-shadow:0 1px 3px rgb(0 0 0/.15)}
 .cbar input:focus{outline:2px solid var(--ink)}
 .cbtn{width:52px;height:52px;border-radius:99px;border:0;display:grid;place-items:center;background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.15);cursor:pointer}
@@ -217,7 +218,7 @@ details summary::-webkit-details-marker{display:none}
 <div class="chatwrap">
 <div id="msgs"></div>
 <form class="cbar" id="fChat">
-<label class="cbtn" id="chatImgLbl" hidden aria-label="Foto senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="chatImg" accept="image/*"></label>
+<label class="cbtn" id="chatCamLbl" hidden aria-label="Foto aufnehmen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="chatCam" accept="image/*" capture="environment"></label><label class="cbtn" id="chatImgLbl" hidden aria-label="Foto aus der Galerie senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l5-5 4 4 2.5-2.5 3.5 3.5"/></svg><input type="file" id="chatImg" accept="image/*"></label>
 <input type="text" id="chatText" placeholder="Nachricht" autocomplete="off" aria-label="Nachricht">
 <button type="button" class="cbtn cmic" id="micChat" hidden aria-label="Nachricht sprechen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
 <button class="cbtn send" aria-label="Senden"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21.5 12 3 3.5l.01 6.6L16 12 3.01 13.9z"/></svg></button>
@@ -233,7 +234,7 @@ details summary::-webkit-details-marker{display:none}
 .gover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:rgb(0 0 0/.72);color:#fff;text-align:center;padding:16px}
 .gover[hidden]{display:none}
 .gover b{font:800 26px/1.2 Manrope,sans-serif}
-.gside{display:flex;flex-direction:column;gap:6px;width:min(130px,32vw)}
+.gside{display:flex;flex-direction:column;gap:6px;width:min(108px,27vw)}
 .gstat{border:2px solid var(--line);border-radius:14px;padding:4px 10px;display:grid;align-content:center}
 .gstat small{display:block;color:var(--mut);font-size:13px;font-weight:700}
 .gstat b{font:800 20px/1.2 Manrope,sans-serif;overflow-wrap:anywhere}
@@ -254,7 +255,7 @@ details summary::-webkit-details-marker{display:none}
 <div class="gstat"><small>Reihen</small><b id="gLines">0</b></div>
 <div class="gstat"><small>Level</small><b id="gLevel">1</b></div>
 <div class="gstat"><small>Nächster</small><canvas id="gNext" width="160" height="160"></canvas></div>
-<div class="gstat"><small>Familienrekord</small><b id="gBest">–</b></div>
+<div class="gstat"><small>Rekord</small><b id="gBest">–</b></div>
 </div>
 </div>
 <div class="gpad" id="gPad"><span></span><button type="button" data-k="T" aria-label="Drehen">▲<small>drehen</small></button><span></span><button type="button" data-k="L" aria-label="Links">◀</button><button type="button" data-k="D" aria-label="Schneller">▼</button><button type="button" data-k="R" aria-label="Rechts">▶</button><button type="button" class="gdrop" data-k="H">Fallen lassen</button></div>
@@ -349,7 +350,7 @@ details summary::-webkit-details-marker{display:none}
 </svg>
 <div class="cdate" id="cdate"></div>
 <div class="cnext" id="cnext"></div>
-<div class="hline" id="hline"></div>
+
 </div>
 <p class="hint">Haus mit dem Finger anschubsen oder „Haus drehen“ tippen. Wie beim Glücksrad: Wessen Farbfeld an der Zunge stehen bleibt, der ist dran. Norden Claudia, Osten Juni, Süden Kira, Westen Daniel. Steht oben eine Aufgabe, landet sie direkt bei dieser Person unter Aufgaben.</p>
 </div>
@@ -518,14 +519,16 @@ function drawMe() {
   const hl = document.getElementById('hline'); if (hl) { const hs = NAMES.filter(n => homeN.has(n)); hl.innerHTML = hs.length ? 'Zuhause: ' + hs.map(n => `<b class="p-${n}">${n}</b>`).join(', ') : 'Gerade ist niemand als zuhause gemeldet'; }
   const busyN = new Set((() => { try { return chores; } catch { return []; } })().filter(o => !o.done && o.who).map(o => o.who));
   const crown = '<svg class="crown" viewBox="0 0 30 22" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#f5b800"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs><path d="M2 8l6 5 7-11 7 11 6-5-3 12H5z" fill="url(#gold)" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/><circle cx="2" cy="7" r="2" fill="#ffd23f"/><circle cx="15" cy="2" r="2" fill="#ffd23f"/><circle cx="28" cy="7" r="2" fill="#ffd23f"/><rect x="5" y="17" width="20" height="3" fill="#b07800"/></svg>';
+  const medal = '<svg class="medal" viewBox="0 0 40 46" aria-hidden="true"><defs><radialGradient id="medg" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#f5c400"/><stop offset="1" stop-color="#b07c00"/></radialGradient></defs>'
+    + [[-2.3, '#000'], [0, '#dd0000'], [2.3, '#ffce00']].map(([d, c]) => `<path d="M${8 + d} 0L${17.5 + d} 25M${32 - d} 0L${22.5 - d} 25" stroke="${c}" stroke-width="2.5"/>`).join('')
+    + '<circle cx="20" cy="33" r="9.5" fill="url(#medg)" stroke="#8a5a00" stroke-width="1.2"/><circle cx="20" cy="33" r="6.6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/><text x="20" y="36.6" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="10" fill="#7a4e00">1</text></svg>';
   const rek = hiscore?.name || '';
   const silver = '<svg class="crown silver" viewBox="0 0 30 22" aria-hidden="true"><defs><linearGradient id="silv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c9ced6"/><stop offset="1" stop-color="#8a9099"/></linearGradient></defs><path d="M2 8l6 5 7-11 7 11 6-5-3 12H5z" fill="url(#silv)" stroke="#5c626b" stroke-width="1.2" stroke-linejoin="round"/><circle cx="2" cy="7" r="2" fill="#e8ebef"/><circle cx="15" cy="2" r="2" fill="#e8ebef"/><circle cx="28" cy="7" r="2" fill="#e8ebef"/><rect x="5" y="17" width="20" height="3" fill="#7d838c"/></svg>';
-  $('me').innerHTML = '<span>Ich bin</span>' + NAMES.map(n => `<button type="button" data-n="${n}" class="p-${n} ${n === me ? 'on' : ''} ${busyN.has(n) ? 'task' : ''}" aria-label="${n}${n === king ? ', hat zuletzt eine Aufgabe erledigt' : ''}${busyN.has(n) ? ', hat offene Aufgaben' : ''}${n === rek ? ', hat den Klötzchen-Rekord' : ''}" title="${n}${n === king ? ' – hat zuletzt erledigt: ' + esc(kText) : ''}">${n === king ? crown : ''}${n === rek ? silver : ''}${n[0]}</button>`).join('');
+  $('me').innerHTML = '<span>Ich bin</span>' + NAMES.map(n => `<button type="button" data-n="${n}" class="p-${n} ${n === me ? 'on' : ''} ${busyN.has(n) ? 'task' : ''}" aria-label="${n}${n === king ? ', hat zuletzt eine Aufgabe erledigt' : ''}${busyN.has(n) ? ', hat offene Aufgaben' : ''}${n === rek ? ', hat den Klötzchen-Rekord' : ''}" title="${n}${n === king ? ' – hat zuletzt erledigt: ' + esc(kText) : ''}">${n === king ? crown : ''}${n === rek ? silver : ''}${n === 'Kira' ? medal : ''}${n[0]}</button>`).join('');
 }
 $('me').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || meLocked) return; me = b.dataset.n; ls.set('ferber-me', me); drawMe(); status(); if (typeof drawChat === 'function' && msgs) drawChat(); });
 drawMe();
-$('homeBtn').addEventListener('click', () => { if (!me) { status('Tippe zuerst auf deinen Buchstaben.'); return; } const on = homes.some(h => h.id === me && h.home);
-  store.set('home', { id: me, home: !on, at: Date.now() }); if (!on) chime(); });
+
 
 // ---------- Speicher (geteilt über db, sonst nur dieses Gerät)
 let db = null, live = false;
@@ -808,7 +811,7 @@ function gPause(p) { if (gOverF || !gB) return;
   if (p && gRun) { gRun = false; $('gMsg').textContent = 'Pause'; $('gStart').textContent = 'Weiter'; $('gOver').hidden = false; }
   else if (!p && !gRun) { gRun = true; $('gOver').hidden = true; gLast = performance.now(); requestAnimationFrame(gLoop); } }
 function gSize() { const w = $('gWrap').parentElement.clientWidth - document.querySelector('.gside').offsetWidth - 18,
-    hgt = Math.max(220, innerHeight - document.querySelector('header').offsetHeight - $('status').offsetHeight - $('gPad').offsetHeight - 56);
+    hgt = Math.max(220, innerHeight - document.querySelector('header').offsetHeight - $('status').offsetHeight - $('gPad').offsetHeight - 22);
   gCs = Math.max(11, Math.min(44, Math.floor(Math.min(w / gN, hgt / gH)))); const dpr = Math.min(devicePixelRatio || 1, 2);
   gCv.width = gN * gCs * dpr; gCv.height = gH * gCs * dpr; gCv.style.width = gN * gCs + 'px'; gCv.style.height = gH * gCs + 'px'; gCx.setTransform(dpr, 0, 0, dpr, 0, 0); gDraw(); }
 function gShow() { scrollTo(0, 0); requestAnimationFrame(gSize); }
@@ -869,14 +872,16 @@ function drawChat(force) {
 $('fChat').addEventListener('submit', e => { e.preventDefault(); const t = $('chatText').value.trim(); if (!t) return;
   if (!me) { status('Tippe oben zuerst auf deinen Buchstaben, damit man sieht, wer schreibt.'); return; }
   store.set('chat', { id: uid(), text: t, by: me, at: Date.now() }); chime(); $('chatText').value = ''; $('chatText').focus(); setTimeout(() => scrollChat(true), 60); });
-$('chatImg').addEventListener('change', async () => { const f = $('chatImg').files[0]; if (!f || !assets) return;
-  if (!me) { status('Tippe oben zuerst auf deinen Buchstaben.'); return; }
-  try { status('Foto wird gesendet …'); const r = await assets.upload(f); store.set('chat', { id: uid(), text: $('chatText').value.trim(), img: r.id, by: me, at: Date.now() }); $('chatText').value = ''; status(''); setTimeout(() => scrollChat(true), 300); }
+const sendChatImg = inp => async () => { const f = inp.files[0]; if (!f || !assets) return;
+  if (!me) { status('Tippe oben zuerst auf deinen Buchstaben.'); inp.value = ''; return; }
+  try { status('Foto wird gesendet …'); const r = await assets.upload(f); store.set('chat', { id: uid(), text: $('chatText').value.trim(), img: r.id, by: me, at: Date.now() }); chime(); $('chatText').value = ''; status(''); setTimeout(() => scrollChat(true), 300); }
   catch (err) { status(err?.message || 'Foto konnte nicht gesendet werden.'); }
-  $('chatImg').value = ''; });
+  inp.value = ''; };
+$('chatImg').addEventListener('change', sendChatImg($('chatImg')));
+$('chatCam').addEventListener('change', sendChatImg($('chatCam')));
 
 // ---------- Uploads (Fotos für Artikel und Chat)
-(async () => { assets = fbAssets; if (assets) { $('chatImgLbl').hidden = false; drawItems(); } })();
+(async () => { assets = fbAssets; if (assets) { $('chatImgLbl').hidden = false; $('chatCamLbl').hidden = false; drawItems(); } })();
 
 // ---------- Tabs
 let three = null;
@@ -1140,7 +1145,6 @@ const start = () => {
   store.sub('seen', a => { seenL = a; drawChat(); });
   store.sub('events', a => { events = a; drawWeek(); });
   store.sub('pins', a => { pins = a; drawPins(); });
-  store.sub('home', a => { homes = a; drawMe(); });
   store.sub('state', a => { crownState = a.find(x => x.id === 'crown') || null; hiscore = a.find(x => x.id === 'hiscore') || null; showBest(); drawMe(); const s = a.find(x => x.id === 'dice'); if (!s) return; window.__dice = s; if (onDice) onDice(s); else if (s.rid !== lastDice) { lastDice = null; showResult(s); } });
 };
 drawItems(); drawChores(); drawWeek();

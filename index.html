@@ -67,7 +67,7 @@ nav b#cChat{background:#ff3b30;color:#fff;font-weight:800;box-shadow:0 0 0 2px v
 <header class="top"><div class="in">
 <div class="brand"><h1>thats app</h1>
 <div class="me"><div class="me" id="me"><span>Ich bin</span></div><button class="inst" id="inst" type="button">Als App installieren</button></div></div>
-<nav id="nav"><a href="#wuerfel" data-t="wuerfel">Home</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#spiel" data-t="spiel">Klötzchen</a><a href="#floete" data-t="floete">Panflöte</a></nav>
+<nav id="nav"><a href="#wuerfel" data-t="wuerfel">Home</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#energie" data-t="energie">Energie</a><a href="#spiel" data-t="spiel">Klötzchen</a><a href="#floete" data-t="floete">Panflöte</a></nav>
 </div></header>
 <div id="status">Verbinde …</div>
 
@@ -247,6 +247,21 @@ details summary::-webkit-details-marker{display:none}
 .gpad span{display:block}
 .gpad .gdrop{grid-column:1/-1;min-height:50px;font-size:19px;background:linear-gradient(90deg,#ff5a4e,#ffc21a 35%,#17b897 68%,#4c7dff);color:#111}
 </style>
+<style>
+.en{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.etile{border-radius:22px;padding:16px;display:grid;gap:4px;background:color-mix(in srgb,var(--c) 14%,var(--bg));border:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.etile .ei{font-size:34px;line-height:1}
+.etile small{color:var(--mut);font-weight:700;font-size:15px}
+.etile b{font:800 clamp(26px,7vw,36px)/1.1 Manrope,sans-serif}
+.etile span{font-weight:700;font-size:16px}
+.ebar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.ebar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .6s}
+.efoot{grid-column:1/-1;color:var(--mut);font-size:15px;text-align:center}
+.efoot.old{color:#ff3b30;font-weight:700}
+.enhint{grid-column:1/-1;border:2px dashed var(--line);border-radius:20px;padding:20px;color:var(--mut);font-size:17px}
+</style>
+<section data-v="energie"><div class="en" id="en"></div></section>
+
 <section data-v="spiel">
 <div class="game">
 <div class="gboard" id="gWrap"><canvas id="gc" aria-label="Spielfeld"></canvas><div class="gover" id="gOver"><b id="gMsg">Klötzchen</b><button type="button" class="spin" id="gStart">Spiel starten</button></div></div>
@@ -892,7 +907,7 @@ function applyHome() { if (homePending === null || !homeReady) return;
 function route() {
   const hh = location.hash.slice(1);
   if (hh === 'zuhause' || hh === 'weg') { homePending = hh === 'zuhause'; applyHome(); history.replaceState(null, '', '#wuerfel'); }
-  const t = ['wuerfel', 'einkauf', 'aufgaben', 'termine', 'chat', 'spiel', 'floete'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'wuerfel';
+  const t = ['wuerfel', 'einkauf', 'aufgaben', 'termine', 'chat', 'energie', 'spiel', 'floete'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'wuerfel';
   document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('show', s.dataset.v === t));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
   if (t === 'spiel') gShow(); else gPause(true);
@@ -1119,6 +1134,25 @@ $('fPipes').addEventListener('pointerdown', e => { e.preventDefault(); unlock();
 $('fPipes').addEventListener('pointermove', e => { if (fDown) fOn(fAt(e)); });
 for (const x of ['pointerup', 'pointercancel']) $('fPipes').addEventListener(x, () => { fDown = false; fOff(); });
 
+// ---------- Energie (SENEC V3 über die Brücke im Heimnetz)
+let energy = null;
+function drawEnergy() {
+  const el = $('en'); if (!el) return;
+  if (!energy) { el.innerHTML = '<div class="enhint">Noch keine Daten vom SENEC-Speicher. Sobald die SENEC-Brücke im Heimnetz läuft, erscheinen hier Solar, Verbrauch, Akku und Netz – jede Minute aktuell.</div>'; return; }
+  const kw = w => (Math.abs(w || 0) / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' kW';
+  const o = energy, soc = Math.max(0, Math.min(100, +o.soc || 0)), age = Date.now() - (o.at || 0);
+  const bat = o.bat > 30 ? 'lädt ' + kw(o.bat) : o.bat < -30 ? 'entlädt ' + kw(o.bat) : 'in Ruhe';
+  const grid = o.grid > 30 ? ['Netzbezug', '#ff5a4e'] : o.grid < -30 ? ['Einspeisung', '#17b897'] : ['ausgeglichen', '#888'];
+  const t = (c, i, lbl, val, sub, extra = '') => `<div class="etile" style="--c:${c}"><span class="ei">${i}</span><small>${lbl}</small><b>${val}</b><span>${sub}</span>${extra}</div>`;
+  el.innerHTML = t('#ffc21a', '☀️', 'Solar', kw(o.pv), 'Erzeugung jetzt')
+    + t('#4c7dff', '🏠', 'Haus', kw(o.house), 'Verbrauch jetzt')
+    + t('#17b897', '🔋', 'Akku', soc.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' %', bat, `<div class="ebar"><i style="width:${soc}%"></i></div>`)
+    + t(grid[1], '⚡', 'Netz', kw(o.grid), grid[0])
+    + `<div class="efoot ${age > 5 * 6e4 ? 'old' : ''}">${age > 5 * 6e4 ? 'Keine neuen Werte seit ' : 'Stand: '}${when(o.at)} · SENEC.Home V3</div>`;
+}
+setInterval(drawEnergy, 30 * 1000);
+drawEnergy();
+
 // ---------- Pinnwand
 let pins = [];
 const pinRot = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return ((Math.abs(h) % 5) - 2) * 0.8; };
@@ -1144,6 +1178,7 @@ const start = () => {
   store.sub('chat', a => { msgs = a; drawChat(); });
   store.sub('seen', a => { seenL = a; drawChat(); });
   store.sub('events', a => { events = a; drawWeek(); });
+  store.sub('energy', a => { energy = a.find(x => x.id === 'senec') || null; drawEnergy(); });
   store.sub('pins', a => { pins = a; drawPins(); });
   store.sub('state', a => { crownState = a.find(x => x.id === 'crown') || null; hiscore = a.find(x => x.id === 'hiscore') || null; showBest(); drawMe(); const s = a.find(x => x.id === 'dice'); if (!s) return; window.__dice = s; if (onDice) onDice(s); else if (s.rid !== lastDice) { lastDice = null; showResult(s); } });
 };

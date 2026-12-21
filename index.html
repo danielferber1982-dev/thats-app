@@ -169,14 +169,16 @@ details summary::-webkit-details-marker{display:none}
 .d7h h3{margin:0;font:800 23px/1.2 Manrope,sans-serif}
 .d7h span{color:var(--mut);font-weight:700;font-size:16px}
 .d7h button{margin-left:auto;width:40px;height:40px;border-radius:99px;border:2px solid var(--line);background:none;font-size:22px;font-weight:700;line-height:1}
-.ev{display:grid;grid-template-columns:auto minmax(0,1fr) auto 40px;align-items:center;gap:10px;padding:8px 0 8px 12px;border-left:6px solid var(--p,var(--line));border-radius:4px;background:color-mix(in srgb,var(--p,transparent) 10%,transparent)}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr) 40px;align-items:center;gap:10px;padding:8px 0 8px 12px;border-left:6px solid var(--p,var(--line));border-radius:4px;background:color-mix(in srgb,var(--p,transparent) 10%,transparent)}
 .ev time{font:800 17px Manrope,sans-serif;min-width:52px}
 .ev .t{font-weight:700;font-size:19px;overflow-wrap:anywhere}
+.evw{display:flex;margin-top:5px}.inis{display:flex;gap:3px;flex-wrap:wrap}
+.inis i{font-style:normal;width:28px;height:28px;border-radius:99px;background:var(--p);color:#111;font:800 14px/28px Manrope,sans-serif;text-align:center}
 .free{color:var(--mut);font-size:16px;padding:2px 0 4px}
 </style>
 <section data-v="termine">
 <form class="add" id="fEv">
-<div class="lbl2">Für wen</div><div class="chips" id="evWho"></div>
+<div class="lbl2">Für wen (mehrere antippen möglich)</div><div class="chips" id="evWho"></div>
 <input type="text" id="evTitle" placeholder="Neuer Termin, z. B. Zahnarzt" autocomplete="off" aria-label="Termin">
 <div class="lbl2">Tag</div><div class="chips" id="evDay"></div>
 <div class="lbl2">Uhrzeit (optional)</div>
@@ -292,7 +294,13 @@ details summary::-webkit-details-marker{display:none}
 .hr.on{opacity:1;filter:drop-shadow(0 0 3px var(--p))}
 .hline{font-size:17px;font-weight:700;color:var(--mut);text-align:center}
 .hline b{color:color-mix(in srgb,var(--p) 70%,var(--ink))}
-.clock svg{width:min(460px,92vw);height:auto;filter:drop-shadow(0 14px 22px rgb(0 0 0/.35))}
+.clock svg{width:min(460px,92vw);height:auto;filter:drop-shadow(0 14px 22px rgb(0 0 0/.35));overflow:visible}
+.earc{fill:none;stroke:var(--p);stroke-width:6.5;stroke-linecap:round}
+.eico circle{fill:#fff;stroke:var(--p,#111);stroke-width:1.4}
+.eico text{font-size:8.5px;text-anchor:middle;dominant-baseline:central}
+.cnext{font-size:17px;font-weight:700;text-align:center}
+.cnext:empty{display:none}
+.cnext b{color:color-mix(in srgb,var(--p,var(--ink)) 70%,var(--ink))}
 .cdate{font:800 24px/1.2 Manrope,sans-serif;color:var(--ink);text-align:center}
 .dice>.hometop{order:-3}.dice>.pinw{order:-2}.dice>.clock{order:-1}
 .pinw{border-radius:20px;padding:12px 14px 14px;background:light-dark(#efe6d6,#1a1612);display:grid;gap:10px}
@@ -337,8 +345,10 @@ details summary::-webkit-details-marker{display:none}
 <g id="hS"><rect x="99.2" y="18" width="1.6" height="102" rx=".8" fill="#ffc400"/></g>
 <circle cx="100" cy="100" r="5" fill="#f4f4f4"/><circle cx="100" cy="100" r="2.6" fill="#ffc400"/>
 <ellipse cx="74" cy="58" rx="52" ry="24" fill="#fff" fill-opacity=".07" transform="rotate(-32 74 58)"/>
+<g id="evArcs"></g>
 </svg>
 <div class="cdate" id="cdate"></div>
+<div class="cnext" id="cnext"></div>
 <div class="hline" id="hline"></div>
 </div>
 <p class="hint">Haus mit dem Finger anschubsen oder „Haus drehen“ tippen. Wie beim Glücksrad: Wessen Farbfeld an der Zunge stehen bleibt, der ist dran. Norden Claudia, Osten Juni, Süden Kira, Westen Daniel. Steht oben eine Aufgabe, landet sie direkt bei dieser Person unter Aufgaben.</p>
@@ -689,27 +699,59 @@ const chime = () => { if (!actx || actx.state !== 'running') return;
 }
 
 // ---------- Termine (nur die nächsten 7 Tage)
-let events = [], evDay = 0, evWho = '';
+let events = [], evDay = 0, evWhos = [];
+const whosOf = o => o.whos?.length ? o.whos : o.who ? [o.who] : [];
+const whoTag = o => { const w = whosOf(o); if (w.length < 2) return `<span class="tag ${w[0] ? 'p-' + esc(w[0]) : ''} ${w[0] && w[0] === me ? 'fill' : ''}">${esc(w[0] || 'Alle')}</span>`;
+  return `<span class="inis">${w.map(n => `<i class="p-${esc(n)}" title="${esc(n)}">${esc(n[0])}</i>`).join('')}</span>`; };
+const EVICO = [[/einkauf|supermarkt|aldi|lidl|rewe|edeka|kaufland|baumarkt/, '🛒'], [/trompete/, '🎺'], [/gitarre/, '🎸'], [/klavier|piano/, '🎹'], [/geige|violine|cello/, '🎻'], [/schlagzeug|trommel/, '🥁'], [/saxophon/, '🎷'], [/musik|chor|singen|band|probe|flöte/, '🎵'],
+  [/zahnarzt|kieferorthop/, '🦷'], [/tierarzt/, '🐾'], [/arzt|doktor|praxis|klinik|kranken/, '🩺'], [/apotheke/, '💊'], [/friseur|frisör|haare/, '💇'],
+  [/fußball|fussball/, '⚽'], [/handball|volleyball/, '🏐'], [/basketball/, '🏀'], [/tennis/, '🎾'], [/schwimm|hallenbad|freibad/, '🏊'], [/reiten|pferd/, '🐴'], [/tanz|ballett/, '💃'], [/fahrrad|radtour/, '🚲'], [/turnen|training|sport|fitness|gym|joggen|laufen/, '🏃'],
+  [/geburtstag/, '🎂'], [/party|feier|fest\b/, '🎉'], [/hochzeit/, '💒'], [/schule|elternabend|unterricht|kita|kindergarten/, '🏫'], [/hausaufgabe|lernen|nachhilfe|prüfung|klausur/, '📚'], [/arbeit|büro|meeting|besprechung|kunde|angebot/, '💼'],
+  [/werkstatt|tüv|reifen|auto/, '🚗'], [/tanken/, '⛽'], [/zug|bahn/, '🚆'], [/flug|flughafen/, '✈️'], [/urlaub|reise|koffer/, '🧳'],
+  [/essen|restaurant|grill|pizza|kochen|frühstück/, '🍽️'], [/kino|film/, '🎬'], [/theater|konzert|oper/, '🎭'], [/bank/, '🏦'], [/post|paket/, '📦'], [/müll|abfall|tonne/, '🗑️'], [/kirche|gottesdienst/, '⛪'],
+  [/imker|bienen|honig/, '🐝'], [/hund|gassi/, '🐕'], [/garten|rasen/, '🌱'], [/putz|wäsche|aufräumen/, '🧹'], [/besuch|oma|opa/, '🏠'], [/telefon|anruf/, '📞']];
+const evIcon = t => { const l = String(t || '').toLowerCase(); for (const [r, i] of EVICO) if (r.test(l)) return i; return '📌'; };
+// Termine der nächsten 12 Stunden als Bogen (1 Stunde) im Ring der Person, mit Symbol
+function drawClockEv() {
+  const g = $('evArcs'); if (!g) return;
+  const t0 = Date.now(), RR = { Claudia: 125, Juni: 117.5, Kira: 110, Daniel: 102.5 };
+  const pt = (r, a) => { const w = a * Math.PI / 180; return [(100 + r * Math.sin(w)).toFixed(2), (100 - r * Math.cos(w)).toFixed(2)]; };
+  const list = events.filter(o => o.time && o.date).map(o => ({ o, s: new Date(o.date + 'T' + o.time).getTime() }))
+    .filter(x => x.s + 36e5 > t0 && x.s < t0 + 12 * 36e5).sort((a, b) => a.s - b.s);
+  let arcs = '', icos = '';
+  for (const { o, s } of list) {
+    const w = whosOf(o).filter(n => RR[n]), ppl = w.length ? w : NAMES, d = new Date(s), a0 = ((d.getHours() % 12) + d.getMinutes() / 60) * 30, a1 = a0 + 30;
+    for (const n of ppl) { const [x0, y0] = pt(RR[n], a0), [x1, y1] = pt(RR[n], a1); arcs += `<path class="earc p-${n}" d="M${x0} ${y0}A${RR[n]} ${RR[n]} 0 0 1 ${x1} ${y1}"/>`; }
+    const top = ppl.reduce((a, n) => RR[n] > RR[a] ? n : a, ppl[0]), [x, y] = pt(RR[top], a0 + 15);
+    icos += `<g class="eico p-${top}"><title>${esc(o.time + ' ' + o.title + ' · ' + (w.join(', ') || 'Alle'))}</title><circle cx="${x}" cy="${y}" r="7"/><text x="${x}" y="${y}">${evIcon(o.title)}</text></g>`;
+  }
+  g.innerHTML = arcs + icos;
+  const nx = list.find(x => x.s >= t0 - 15 * 6e4);
+  if (nx) { const w = whosOf(nx.o); $('cnext').innerHTML = `Als Nächstes: ${esc(nx.o.time)} ${evIcon(nx.o.title)} ${esc(nx.o.title)} · ${w.length ? w.map(n => `<b class="p-${esc(n)}">${esc(n)}</b>`).join(', ') : 'Alle'}`; }
+  else $('cnext').textContent = '';
+}
+setInterval(drawClockEv, 60 * 1000);
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const days7 = () => { const t = new Date(); t.setHours(12, 0, 0, 0); return Array.from({ length: 7 }, (_, i) => { const d = new Date(t); d.setDate(t.getDate() + i); return d; }); };
 const dayName = (d, i) => i === 0 ? 'Heute' : i === 1 ? 'Morgen' : d.toLocaleDateString('de-DE', { weekday: 'long' });
 function drawEvForm() {
   $('evDay').innerHTML = days7().map((d, i) => `<button type="button" data-i="${i}" class="${i === evDay ? 'on' : ''}">${i < 2 ? dayName(d, i) : d.toLocaleDateString('de-DE', { weekday: 'short' }) + ' ' + d.getDate() + '.'}</button>`).join('');
-  $('evWho').innerHTML = ['', ...NAMES].map(n => `<button type="button" data-n="${n}" class="${n ? 'p-' + n : ''} ${n === evWho ? 'on' : ''}">${n || 'Alle'}</button>`).join('');
+  $('evWho').innerHTML = ['', ...NAMES].map(n => `<button type="button" data-n="${n}" class="${n ? 'p-' + n : ''} ${(n ? evWhos.includes(n) : !evWhos.length) ? 'on' : ''}" aria-pressed="${n ? evWhos.includes(n) : !evWhos.length}">${n || 'Alle'}</button>`).join('');
 }
 $('evDay').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; evDay = +b.dataset.i; drawEvForm(); });
-$('evWho').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; evWho = b.dataset.n; drawEvForm(); });
+$('evWho').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n;
+  evWhos = !n ? [] : evWhos.includes(n) ? evWhos.filter(x => x !== n) : [...evWhos, n]; if (evWhos.length === NAMES.length) evWhos = []; drawEvForm(); });
 $('fEv').addEventListener('submit', e => { e.preventDefault(); const t = $('evTitle').value.trim(); if (!t) return;
-  chime(); store.set('events', { id: uid(), title: t, date: ymd(days7()[evDay]), time: $('evTime').value || '', who: evWho, by: me, at: Date.now() });
+  chime(); store.set('events', { id: uid(), title: t, date: ymd(days7()[evDay]), time: $('evTime').value || '', who: evWhos.length === 1 ? evWhos[0] : '', whos: evWhos.slice(), by: me, at: Date.now() });
   $('evTitle').value = ''; $('evTime').value = ''; $('evTitle').focus(); });
 function drawWeek() {
   const ds = days7(), keys = ds.map(ymd), today = keys[0];
   $('week').innerHTML = ds.map((d, i) => {
     const list = events.filter(o => o.date === keys[i]).sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.at - b.at);
     return `<div class="day7 ${i === 0 ? 'today' : ''}"><div class="d7h"><h3>${dayName(d, i)}</h3><span>${d.toLocaleDateString('de-DE', i < 2 ? { weekday: 'short', day: 'numeric', month: 'numeric' } : { day: 'numeric', month: 'numeric' })}</span><button type="button" data-add="${i}" aria-label="Termin am ${dayName(d, i)} eintragen">+</button></div>`
-      + (list.map(o => `<div class="ev ${o.who ? 'p-' + esc(o.who) : ''}" data-id="${esc(o.id)}"><time>${esc(o.time || 'ganzt.')}</time><div class="t">${esc(o.title)}</div><span class="tag ${o.who ? 'p-' + esc(o.who) : ''} ${o.who && o.who === me ? 'fill' : ''}">${esc(o.who || 'Alle')}</span><button type="button" class="del" data-a="del" aria-label="Termin löschen">×</button></div>`).join('') || '<div class="free">frei</div>') + '</div>';
+      + (list.map(o => `<div class="ev ${whosOf(o).length ? 'p-' + esc(whosOf(o)[0]) : ''}" data-id="${esc(o.id)}"><time>${esc(o.time || 'ganzt.')}</time><div class="t">${evIcon(o.title)} ${esc(o.title)}<div class="evw">${whoTag(o)}</div></div><button type="button" class="del" data-a="del" aria-label="Termin löschen">×</button></div>`).join('') || '<div class="free">frei</div>') + '</div>';
   }).join('');
-  const n = events.filter(o => o.date === today).length; $('cEv').textContent = n || '';
+  const n = events.filter(o => o.date === today).length; $('cEv').textContent = n || ''; drawClockEv();
 }
 $('week').addEventListener('click', e => {
   const a = e.target.closest('[data-add]'); if (a) { evDay = +a.dataset.add; drawEvForm(); $('fEv').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('evTitle').focus({ preventScroll: true }); return; }

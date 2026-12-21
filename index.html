@@ -43,6 +43,8 @@ h1{margin:0;font:800 clamp(32px,7vw,46px)/1.05 Manrope,sans-serif;letter-spacing
 @keyframes glow2{50%{box-shadow:0 0 0 3px #22d35b,0 0 0 6px #ff1f1f,0 0 24px 9px rgb(255 31 31/.95)}}
 .homeb{min-height:40px;padding:0 16px;border-radius:99px;border:2px solid #22d35b;background:none;color:var(--inv);font-weight:800;font-size:15px;margin-left:6px}
 .homeb.on{background:#22d35b;color:#04310f}
+.me button.homeb{width:auto;height:auto;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid #22d35b;background:none;color:var(--inv);text-shadow:none;font-size:15px;transform:none}
+.me button.homeb.on{background:#22d35b;color:#04310f}
 @keyframes glow{50%{box-shadow:0 0 0 3px #ff1f1f,0 0 22px 8px rgb(255 31 31/.95)}}
 .crown{position:absolute;left:50%;top:-19px;width:30px;height:22px;transform:translateX(-50%) rotate(-10deg);filter:drop-shadow(0 2px 3px rgb(0 0 0/.45));pointer-events:none;animation:crown .5s ease}
 @keyframes crown{from{transform:translate(-50%,-10px) rotate(-30deg) scale(.4);opacity:0}}
@@ -414,7 +416,9 @@ function fbLogin() {
     if (!nm) { show('out'); msg((u.email || 'Dieses Konto') + ' gehört nicht zur Familie.'); return; }
     if (!u.emailVerified) { show('verify'); msg('Fast geschafft: Wir haben eine Mail an ' + u.email + ' geschickt. Bitte den Link darin antippen (auch im Spam schauen) und dann hier bestätigen.'); return; }
     L.hidden = true; meLocked = true;
-    if (!done) { done = true; resolve({ db: fbDb, name: nm }); }
+    if (done) return; done = true;
+    // Nach dem Bestätigen der E-Mail kennt das gespeicherte Login-Token das noch nicht: einmal frisch holen
+    u.getIdTokenResult().then(r => r.claims.email_verified ? null : u.getIdToken(true)).catch(() => {}).then(() => resolve({ db: fbDb, name: nm }));
   }
   return new Promise(res => { resolve = res; onAuthStateChanged(fbAuth, check); });
 }

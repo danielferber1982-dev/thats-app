@@ -71,7 +71,7 @@ nav b#cChat{background:#ff3b30;color:#fff;font-weight:800;box-shadow:0 0 0 2px v
 <header class="top"><div class="in">
 <div class="brand"><h1>thats app</h1><button type="button" class="hphoto" id="hPhoto" aria-label="Familienfoto ändern" title="Familienfoto ändern"><span>📷<br>Foto</span></button><input type="file" id="hPhotoIn" accept="image/*" hidden>
 <div class="me"><div class="me" id="me"><span>Ich bin</span></div><button class="inst" id="inst" type="button">Als App installieren</button></div></div>
-<nav id="nav"><a href="#wuerfel" data-t="wuerfel">Home</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#spiel" data-t="spiel">Klötzchen</a><a href="#floete" data-t="floete">Panflöte</a><a href="#sudoku" data-t="sudoku">Sudoku</a></nav>
+<nav id="nav"><a href="#wuerfel" data-t="wuerfel">Home</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#spiel" data-t="spiel">Klötzchen</a><a href="#floete" data-t="floete">Panflöte</a><a href="#sudoku" data-t="sudoku">Sudoku</a><a href="#abfall" data-t="abfall">Abfall</a></nav>
 </div></header>
 <div id="status">Verbinde …</div>
 
@@ -430,6 +430,19 @@ details summary::-webkit-details-marker{display:none}
 <div class="stools"><button type="button" id="sNote">Notizen</button><button type="button" id="sDel">Löschen</button><button type="button" id="sHint">Tipp</button></div>
 </div>
 <p class="hint">Feld antippen, dann Zahl wählen. Mit „Notizen“ trägst du kleine Merkzahlen ein. Falsche Zahlen werden rot. Der Spielstand bleibt auf diesem Gerät gespeichert, die schnellste Zeit je Stufe ist der Familienrekord.</p>
+</section>
+<style>
+.abfh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:16px 0 6px}
+.abfh h2{margin:0;padding:0;border:0;font-size:24px}
+.abfh a{min-height:48px;display:inline-grid;place-items:center;padding:0 18px;border-radius:14px;background:var(--ink);color:var(--inv);font-weight:800;text-decoration:none}
+#abfPages figure{margin:18px 0}
+#abfPages figcaption{font:800 19px/1.2 Manrope,sans-serif;margin-bottom:8px}
+#abfPages img{display:block;width:100%;height:auto;border-radius:12px;border:2px solid var(--line);background:#fff;min-height:120px}
+</style>
+<section data-v="abfall">
+<div class="abfh"><h2>Abfuhrplan 2027 · Sternenfels</h2><a href="abfall/Abfallkalender_2027.pdf" target="_blank" rel="noopener">PDF öffnen</a></div>
+<p class="hint">Seite antippen, um sie groß zu öffnen und hineinzuzoomen. Die Abfuhrtermine stehen auch unter „Termine“.</p>
+<div id="abfPages"><figure><figcaption>Januar bis März</figcaption><a href="abfall/seite-2.jpg" target="_blank" rel="noopener"><img data-src="abfall/seite-2.jpg" alt="Abfuhrplan 2027, Januar bis März" loading="lazy"></a></figure><figure><figcaption>April bis Juni</figcaption><a href="abfall/seite-3.jpg" target="_blank" rel="noopener"><img data-src="abfall/seite-3.jpg" alt="Abfuhrplan 2027, April bis Juni" loading="lazy"></a></figure><figure><figcaption>Juli bis September</figcaption><a href="abfall/seite-6.jpg" target="_blank" rel="noopener"><img data-src="abfall/seite-6.jpg" alt="Abfuhrplan 2027, Juli bis September" loading="lazy"></a></figure><figure><figcaption>Oktober bis Dezember</figcaption><a href="abfall/seite-7.jpg" target="_blank" rel="noopener"><img data-src="abfall/seite-7.jpg" alt="Abfuhrplan 2027, Oktober bis Dezember" loading="lazy"></a></figure><figure><figcaption>Tonnen und Gebühren</figcaption><a href="abfall/seite-1.jpg" target="_blank" rel="noopener"><img data-src="abfall/seite-1.jpg" alt="Abfuhrplan 2027, Tonnen und Gebühren" loading="lazy"></a></figure><figure><figcaption>Abfall-ABC A bis K</figcaption><a href="abfall/seite-4.jpg" target="_blank" rel="noopener"><img data-src="abfall/seite-4.jpg" alt="Abfuhrplan 2027, Abfall-ABC A bis K" loading="lazy"></a></figure><figure><figcaption>Abfall-ABC K bis Z</figcaption><a href="abfall/seite-5.jpg" target="_blank" rel="noopener"><img data-src="abfall/seite-5.jpg" alt="Abfuhrplan 2027, Abfall-ABC K bis Z" loading="lazy"></a></figure><figure><figcaption>Sperrmüll, Elektro, Schadstoffe, Recyclinghöfe</figcaption><a href="abfall/seite-8.jpg" target="_blank" rel="noopener"><img data-src="abfall/seite-8.jpg" alt="Abfuhrplan 2027, Sperrmüll, Elektro, Schadstoffe, Recyclinghöfe" loading="lazy"></a></figure></div>
 </section>
 </main>
 
@@ -1028,12 +1041,13 @@ function applyHome() { if (homePending === null || !homeReady) return;
 function route() {
   const hh = location.hash.slice(1);
   if (hh === 'zuhause' || hh === 'weg') { homePending = hh === 'zuhause'; applyHome(); history.replaceState(null, '', '#wuerfel'); }
-  const t = ['wuerfel', 'einkauf', 'aufgaben', 'termine', 'chat', 'spiel', 'floete', 'sudoku'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'wuerfel';
+  const t = ['wuerfel', 'einkauf', 'aufgaben', 'termine', 'chat', 'spiel', 'floete', 'sudoku', 'abfall'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'wuerfel';
   document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('show', s.dataset.v === t));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
   if (t === 'spiel') gShow(); else gPause(true);
   if (t === 'floete') fShow(); else fStopMel();
   if (t === 'sudoku') sShow();
+  if (t === 'abfall') document.querySelectorAll('#abfPages img[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
   if (t === 'chat') { seenChat(); requestAnimationFrame(() => scrollChat(true)); }
   if (t === 'wuerfel') { if (!three) three = initDice(); else three.then(x => x && x.run(true)); }
   else three?.then(x => x && x.run(false));

@@ -189,11 +189,19 @@ details summary::-webkit-details-marker{display:none}
 <div class="lbl2">Uhrzeit (optional)</div>
 <input type="time" id="evTime" aria-label="Uhrzeit (optional)">
 <button class="go" aria-label="Termin eintragen">+</button>
+<div class="chips"><button type="button" id="evRep" aria-pressed="false">🔁 Jede Woche wiederholen</button></div>
 </form>
 <div class="week" id="week"></div>
+<div class="series" id="series"></div>
 </section>
 
 <style>
+.evrep{font-size:14px;font-weight:700;color:var(--mut);margin-left:4px}
+.dsel{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dsel button{min-height:40px;padding:0 12px;border-radius:99px;border:0;font-weight:800;font-size:14px;background:#ff5a4e;color:#fff}
+.dsel button+button{background:#7a1f17}
+.series h3{font:800 22px/1.2 Manrope,sans-serif;margin:26px 0 8px}
+.series .ev{margin-bottom:8px}
 .chatwrap{margin:14px -18px 0;padding:10px 14px 0;min-height:60vh;background:light-dark(#efeae2,#111) radial-gradient(light-dark(#0000000d,#ffffff0d) 1px,transparent 1.5px) 0 0/18px 18px;border-radius:0}
 #msgs{display:grid;gap:4px;padding-bottom:12px}
 .day{justify-self:center;margin:12px 0 6px;padding:5px 14px;border-radius:10px;background:var(--bg);color:var(--mut);font-size:14px;font-weight:700;box-shadow:0 1px 2px rgb(0 0 0/.1)}
@@ -742,7 +750,12 @@ const chime = () => { if (!actx || actx.state !== 'running') return;
 }
 
 // ---------- Termine (nur die nächsten 7 Tage)
-let events = [], evDay = 0, evWhos = [];
+let events = [], evDay = 0, evWhos = [], evWeekly = false;
+const WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const dNum = k => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / 864e5;
+// alle Termine an einem Tag, inkl. wöchentlicher Serien (ausgenommen einzeln gelöschte Tage)
+const evOn = k => events.filter(o => o.date === k || (o.weekly && o.date && k > o.date && (dNum(k) - dNum(o.date)) % 7 === 0 && !(o.skip || []).includes(k)))
+  .filter(o => !(o.date === k && (o.skip || []).includes(k)));
 const whosOf = o => o.whos?.length ? o.whos : o.who ? [o.who] : [];
 const whoTag = o => { const w = whosOf(o); if (w.length < 2) return `<span class="tag ${w[0] ? 'p-' + esc(w[0]) : ''} ${w[0] && w[0] === me ? 'fill' : ''}">${esc(w[0] || 'Alle')}</span>`;
   return `<span class="inis">${w.map(n => `<i class="p-${esc(n)}" title="${esc(n)}">${esc(n[0])}</i>`).join('')}</span>`; };
@@ -759,7 +772,8 @@ function drawClockEv() {
   const g = $('evArcs'); if (!g) return;
   const t0 = Date.now(), RR = { Claudia: 125, Juni: 117.5, Kira: 110, Daniel: 102.5 };
   const pt = (r, a) => { const w = a * Math.PI / 180; return [(100 + r * Math.sin(w)).toFixed(2), (100 - r * Math.cos(w)).toFixed(2)]; };
-  const list = events.filter(o => o.time && o.date).map(o => ({ o, s: new Date(o.date + 'T' + o.time).getTime() }))
+  const dk = [-1, 0, 1].map(i => { const d = new Date(); d.setDate(d.getDate() + i); return ymd(d); });
+  const list = dk.flatMap(k => evOn(k).filter(o => o.time).map(o => ({ o, s: new Date(k + 'T' + o.time).getTime() })))
     .filter(x => x.s + 36e5 > t0 && x.s < t0 + 12 * 36e5).sort((a, b) => a.s - b.s);
   let arcs = '', icos = '';
   for (const { o, s } of list) {
@@ -781,26 +795,37 @@ function drawEvForm() {
   $('evDay').innerHTML = days7().map((d, i) => `<button type="button" data-i="${i}" class="${i === evDay ? 'on' : ''}">${i < 2 ? dayName(d, i) : d.toLocaleDateString('de-DE', { weekday: 'short' }) + ' ' + d.getDate() + '.'}</button>`).join('');
   $('evWho').innerHTML = ['', ...NAMES].map(n => `<button type="button" data-n="${n}" class="${n ? 'p-' + n : ''} ${(n ? evWhos.includes(n) : !evWhos.length) ? 'on' : ''}" aria-pressed="${n ? evWhos.includes(n) : !evWhos.length}">${n || 'Alle'}</button>`).join('');
 }
+$('evRep').addEventListener('click', () => { evWeekly = !evWeekly; $('evRep').classList.toggle('on', evWeekly); $('evRep').setAttribute('aria-pressed', evWeekly); });
 $('evDay').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; evDay = +b.dataset.i; drawEvForm(); });
 $('evWho').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n;
   evWhos = !n ? [] : evWhos.includes(n) ? evWhos.filter(x => x !== n) : [...evWhos, n]; if (evWhos.length === NAMES.length) evWhos = []; drawEvForm(); });
 $('fEv').addEventListener('submit', e => { e.preventDefault(); const t = $('evTitle').value.trim(); if (!t) return;
-  chime(); store.set('events', { id: uid(), title: t, date: ymd(days7()[evDay]), time: $('evTime').value || '', who: evWhos.length === 1 ? evWhos[0] : '', whos: evWhos.slice(), by: me, at: Date.now() });
-  $('evTitle').value = ''; $('evTime').value = ''; $('evTitle').focus(); });
+  chime(); store.set('events', { id: uid(), title: t, date: ymd(days7()[evDay]), time: $('evTime').value || '', who: evWhos.length === 1 ? evWhos[0] : '', whos: evWhos.slice(), weekly: evWeekly, by: me, at: Date.now() });
+  $('evTitle').value = ''; $('evTime').value = ''; evWeekly = false; $('evRep').classList.remove('on'); $('evRep').setAttribute('aria-pressed', 'false'); $('evTitle').focus(); });
 function drawWeek() {
   const ds = days7(), keys = ds.map(ymd), today = keys[0];
   $('week').innerHTML = ds.map((d, i) => {
-    const list = events.filter(o => o.date === keys[i]).sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.at - b.at);
+    const list = evOn(keys[i]).sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.at - b.at);
     return `<div class="day7 ${i === 0 ? 'today' : ''}"><div class="d7h"><h3>${dayName(d, i)}</h3><span>${d.toLocaleDateString('de-DE', i < 2 ? { weekday: 'short', day: 'numeric', month: 'numeric' } : { day: 'numeric', month: 'numeric' })}</span><button type="button" data-add="${i}" aria-label="Termin am ${dayName(d, i)} eintragen">+</button></div>`
-      + (list.map(o => `<div class="ev ${whosOf(o).length ? 'p-' + esc(whosOf(o)[0]) : ''}" data-id="${esc(o.id)}"><time>${esc(o.time || 'ganzt.')}</time><div class="t">${evIcon(o.title)} ${esc(o.title)}<div class="evw">${whoTag(o)}</div></div><button type="button" class="del" data-a="del" aria-label="Termin löschen">×</button></div>`).join('') || '<div class="free">frei</div>') + '</div>';
+      + (list.map(o => `<div class="ev ${whosOf(o).length ? 'p-' + esc(whosOf(o)[0]) : ''}" data-id="${esc(o.id)}" data-k="${keys[i]}"><time>${esc(o.time || 'ganzt.')}</time><div class="t">${evIcon(o.title)} ${esc(o.title)}${o.weekly ? '<span class="evrep">🔁 wöchentlich</span>' : ''}<div class="evw">${whoTag(o)}</div></div><button type="button" class="del" data-a="del" aria-label="Termin löschen">×</button></div>`).join('') || '<div class="free">frei</div>') + '</div>';
   }).join('');
-  const n = events.filter(o => o.date === today).length; $('cEv').textContent = n || ''; drawClockEv();
+  const ser = events.filter(o => o.weekly && o.date).sort((a, b) => new Date(a.date).getDay() - new Date(b.date).getDay() || (a.time || '').localeCompare(b.time || ''));
+  $('series').innerHTML = ser.length ? '<h3>🔁 Serientermine</h3>' + ser.map(o => `<div class="ev ${whosOf(o).length ? 'p-' + esc(whosOf(o)[0]) : ''}" data-id="${esc(o.id)}" data-all="1"><time>${esc(o.time || 'ganzt.')}</time><div class="t">${evIcon(o.title)} ${esc(o.title)}<span class="evrep">jeden ${WD[new Date(o.date + 'T12:00').getDay()]}</span><div class="evw">${whoTag(o)}</div></div><button type="button" class="del" data-a="del" aria-label="Serie löschen">×</button></div>`).join('') : '';
+  const n = evOn(today).length; $('cEv').textContent = n || ''; drawClockEv();
 }
+function evDel(e) {
+  const x = e.target.closest('[data-x]'), ev = e.target.closest('.ev'); if (!ev) return;
+  const o = events.find(z => z.id === ev.dataset.id); if (!o) return;
+  if (x) { if (x.dataset.x === 'all') store.del('events', o.id); else store.upd('events', o.id, { skip: [...(o.skip || []), ev.dataset.k] }); return; }
+  const b = e.target.closest('button[data-a="del"]'); if (!b) return;
+  if (o.weekly && !ev.dataset.all) { const box = document.createElement('div'); box.className = 'dsel'; box.innerHTML = '<button type="button" data-x="one">Nur diesen</button><button type="button" data-x="all">Ganze Serie</button>'; b.replaceWith(box); setTimeout(() => box.isConnected && box.replaceWith(b), 4000); return; }
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = o.weekly ? 'Serie löschen?' : 'Löschen?'; setTimeout(() => { b.classList.remove('sure'); b.textContent = '×'; }, 3000); return; }
+  store.del('events', o.id);
+}
+$('series').addEventListener('click', evDel);
 $('week').addEventListener('click', e => {
   const a = e.target.closest('[data-add]'); if (a) { evDay = +a.dataset.add; drawEvForm(); $('fEv').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('evTitle').focus({ preventScroll: true }); return; }
-  const b = e.target.closest('button[data-a="del"]'), ev = e.target.closest('.ev'); if (!b || !ev) return;
-  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Löschen?'; setTimeout(() => { b.classList.remove('sure'); b.textContent = '×'; }, 3000); return; }
-  store.del('events', ev.dataset.id); });
+  evDel(e); });
 drawEvForm();
 setInterval(() => { drawEvForm(); drawWeek(); }, 10 * 60 * 1000);
 

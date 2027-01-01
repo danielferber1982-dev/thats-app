@@ -79,7 +79,7 @@ nav b#cChat{background:#ff3b30;color:#fff;font-weight:800;box-shadow:0 0 0 2px v
 <defs><linearGradient id="nyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#d98c00"/></linearGradient></defs><g class="nyr" style="--d:0s"><path d="M30 88 L30 66" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="M24 68 L30 46 L36 68 Z" fill="#ff5a4e"/><path d="M24 68 L21 74 L27 70 M36 68 L39 74 L33 70" fill="#ff5a4e" stroke="#ff5a4e" stroke-width="1.5"/></g><circle cx="30" cy="20" r="1" class="nyb" style="--c:#ff5a4e;--d:0s"/><g class="nyr" style="--d:0.9s"><path d="M272 88 L272 66" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="M266 68 L272 46 L278 68 Z" fill="#4c7dff"/><path d="M266 68 L263 74 L269 70 M278 68 L281 74 L275 70" fill="#4c7dff" stroke="#4c7dff" stroke-width="1.5"/></g><circle cx="272" cy="16" r="1" class="nyb" style="--c:#4c7dff;--d:0.9s"/><g class="nyr" style="--d:1.7s"><path d="M246 88 L246 66" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="M240 68 L246 46 L252 68 Z" fill="#17b897"/><path d="M240 68 L237 74 L243 70 M252 68 L255 74 L249 70" fill="#17b897" stroke="#17b897" stroke-width="1.5"/></g><circle cx="246" cy="24" r="1" class="nyb" style="--c:#17b897;--d:1.7s"/><g class="nyr" style="--d:2.3s"><path d="M56 88 L56 66" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="M50 68 L56 46 L62 68 Z" fill="#ffc21a"/><path d="M50 68 L47 74 L53 70 M62 68 L65 74 L59 70" fill="#ffc21a" stroke="#ffc21a" stroke-width="1.5"/></g><circle cx="56" cy="14" r="1" class="nyb" style="--c:#ffc21a;--d:2.3s"/><text x="150" y="66" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="54" fill="url(#nyg)" letter-spacing="1">2027</text>
 </svg><button type="button" class="hphoto" id="hPhoto" aria-label="Familienfoto ändern" title="Familienfoto ändern"><span>📷<br>Foto</span></button><input type="file" id="hPhotoIn" accept="image/*" hidden>
 <div class="me"><div class="me" id="me"><span>Ich bin</span></div><button class="inst" id="inst" type="button">Als App installieren</button></div></div>
-<nav id="nav"><a href="#wuerfel" data-t="wuerfel">Home</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#spiel" data-t="spiel">Klötzchen</a><a href="#floete" data-t="floete">Panflöte</a><a href="#sudoku" data-t="sudoku">Sudoku</a><a href="#abfall" data-t="abfall">Abfall</a></nav>
+<nav id="nav"><a href="#wuerfel" data-t="wuerfel">Home</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#spiel" data-t="spiel">Klötzchen</a><a href="#floete" data-t="floete">Panflöte</a><a href="#sudoku" data-t="sudoku">Sudoku</a><a href="#haeusle" data-t="haeusle">Häusle</a><a href="#abfall" data-t="abfall">Abfall</a></nav>
 </div></header>
 <div id="status">Verbinde …</div>
 
@@ -447,6 +447,36 @@ details summary::-webkit-details-marker{display:none}
 #abfPages figcaption{font:800 19px/1.2 Manrope,sans-serif;margin-bottom:8px}
 #abfPages img{display:block;width:100%;height:auto;border-radius:12px;border:2px solid var(--line);background:#fff;min-height:120px}
 </style>
+<style>
+.hsec h2{margin:22px 0 10px}
+.hlinks{display:grid;gap:10px}
+.hlink{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.hlink a{color:var(--ink);font-weight:800;font-size:19px;text-decoration:none;overflow-wrap:anywhere}
+.hlink a::after{content:" ↗";color:var(--mut)}
+.hlink small{display:block;color:var(--mut);font-size:14px;font-weight:600}
+.hgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.hpic{position:relative;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:var(--soft)}
+.hpic img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;cursor:zoom-in}
+.hpic figcaption{padding:8px 12px;font-weight:700;font-size:15px}
+.hpic .del{position:absolute;top:6px;right:6px;background:color-mix(in srgb,var(--bg) 85%,transparent)}
+.hup{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.hup label{min-height:52px;display:inline-flex;align-items:center;padding:0 18px;border-radius:14px;background:var(--ink);color:var(--inv);font-weight:800;cursor:pointer}
+.hup input[type=text]{flex:1 1 200px;min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--soft);padding:0 12px;font-size:16px}
+.hzoom{position:fixed;inset:0;z-index:60;background:rgb(0 0 0/.92);display:grid;place-items:center;padding:12px}
+.hzoom[hidden]{display:none}
+.hzoom img{max-width:100%;max-height:100%;object-fit:contain}
+</style>
+<section data-v="haeusle" class="hsec">
+<h2 class="k-kaufen">Links</h2>
+<form class="add" id="fHLink"><input type="text" id="hlTitle" placeholder="Titel, z. B. Chat Lounge" autocomplete="off" aria-label="Titel"><button class="go" aria-label="Link speichern">+</button>
+<input type="url" id="hlUrl" placeholder="https://… (Link einfügen)" autocomplete="off" aria-label="Link" style="grid-column:1/-1;min-height:54px;border:2px solid var(--line);border-radius:14px;background:var(--soft);padding:0 12px;font-size:16px"></form>
+<div class="hlinks" id="hLinks"></div>
+<h2 class="k-pruefen">Bilder und Renderings</h2>
+<div class="hup"><input type="text" id="hpCap" placeholder="Beschreibung (optional)" autocomplete="off" aria-label="Bildbeschreibung"><label>📷 Bilder hinzufügen<input type="file" id="hpIn" accept="image/*" multiple hidden></label></div>
+<div class="hgal" id="hGal"></div>
+<div class="hzoom" id="hZoom" hidden><img alt=""></div>
+</section>
+
 <section data-v="abfall">
 <div class="abfh"><h2>Abfuhrplan 2027 · Sternenfels</h2><a href="abfall/Abfallkalender_2027.pdf" target="_blank" rel="noopener">PDF öffnen</a></div>
 <p class="hint">Seite antippen, um sie groß zu öffnen und hineinzuzoomen. Die Abfuhrtermine stehen auch unter „Termine“.</p>
@@ -602,7 +632,7 @@ drawMe();
 
 // ---------- Speicher (geteilt über db, sonst nur dieses Gerät)
 let db = null, live = false;
-const local = { data: { items: {}, chores: {}, state: {}, chat: {}, events: {}, home: {} }, subs: {} };
+const local = { data: { items: {}, chores: {}, state: {}, chat: {}, events: {}, home: {}, haus: {} }, subs: {} };
 try { const s = JSON.parse(ls.get('ferber-local') || 'null'); if (s) local.data = s; } catch {}
 const fire = col => { (local.subs[col] || []).forEach(f => f(Object.values(local.data[col] || {}))); ls.set('ferber-local', JSON.stringify(local.data)); };
 const store = {
@@ -987,6 +1017,28 @@ addEventListener('keydown', e => { if (location.hash !== '#spiel' || e.target.cl
   for (const x of ['pointerup', 'pointercancel', 'pointerleave']) $('gPad').addEventListener(x, stop); }
 gStats(); showBest();
 
+// ---------- Häusle: Links und Bilder
+let haus = [];
+function drawHaus() {
+  const ls2 = haus.filter(o => o.kind === 'link').sort((a, b) => a.at - b.at), ps = haus.filter(o => o.kind === 'pic').sort((a, b) => b.at - a.at);
+  $('hLinks').innerHTML = ls2.map(o => `<div class="hlink" data-id="${esc(o.id)}"><div><a href="${/^https:\/\//i.test(o.url) ? esc(o.url) : '#'}" target="_blank" rel="noopener">${esc(o.title || o.url)}</a><small>${esc(o.by || '')} · ${when(o.at)}</small></div><button type="button" class="del" data-a="del" aria-label="Link löschen">×</button></div>`).join('') || '<div class="empty">Noch keine Links.</div>';
+  $('hGal').innerHTML = ps.map(o => `<figure class="hpic" data-id="${esc(o.id)}"><img data-photo="${esc(o.photo)}" alt="${esc(o.cap || 'Bild')}">${o.cap ? `<figcaption>${esc(o.cap)}</figcaption>` : ''}<button type="button" class="del" data-a="del" aria-label="Bild löschen">×</button></figure>`).join('') || '<div class="empty">Noch keine Bilder.</div>';
+  hydrate();
+}
+$('fHLink').addEventListener('submit', e => { e.preventDefault(); const u = $('hlUrl').value.trim(), t = $('hlTitle').value.trim();
+  if (!/^https:\/\//i.test(u)) { status('Bitte einen Link eingeben, der mit https:// beginnt.'); return; }
+  store.set('haus', { id: uid(), kind: 'link', title: t || u, url: u, by: me, at: Date.now() }); $('hlUrl').value = ''; $('hlTitle').value = ''; chime(); status(''); });
+$('hpIn').addEventListener('change', async () => { const fs2 = [...$('hpIn').files]; if (!fs2.length || !assets) return; const cap = $('hpCap').value.trim();
+  for (const [i, f] of fs2.entries()) { try { status(`Bild ${i + 1} von ${fs2.length} wird hochgeladen …`); const r = await assets.upload(f);
+    store.set('haus', { id: uid(), kind: 'pic', photo: r.id, cap, by: me, at: Date.now() + i }); } catch (err) { status(err?.message || 'Bild konnte nicht hochgeladen werden.'); return; } }
+  status(''); $('hpCap').value = ''; $('hpIn').value = ''; chime(); });
+for (const id of ['hLinks', 'hGal']) $(id).addEventListener('click', e => {
+  const img = e.target.closest('img'); if (img && img.src) { $('hZoom').querySelector('img').src = img.src; $('hZoom').hidden = false; return; }
+  const b = e.target.closest('button[data-a="del"]'), it = e.target.closest('[data-id]'); if (!b || !it) return;
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Löschen?'; setTimeout(() => { b.classList.remove('sure'); b.textContent = '×'; }, 3000); return; }
+  const o = haus.find(x => x.id === it.dataset.id); store.del('haus', it.dataset.id); if (o?.photo && assets?.delete) assets.delete(o.photo).catch(() => {}); });
+$('hZoom').addEventListener('click', () => { $('hZoom').hidden = true; });
+
 // ---------- Chat
 let msgs = [], chatSeen = +(ls.get('ferber-seen') || 0), seenL = [], seenW = 0;
 // Haken wie im Messenger: ✓ gesendet, ✓✓ grau von einigen gelesen, ✓✓ blau von allen gelesen
@@ -1050,7 +1102,7 @@ function applyHome() { if (homePending === null || !homeReady) return;
 function route() {
   const hh = location.hash.slice(1);
   if (hh === 'zuhause' || hh === 'weg') { homePending = hh === 'zuhause'; applyHome(); history.replaceState(null, '', '#wuerfel'); }
-  const t = ['wuerfel', 'einkauf', 'aufgaben', 'termine', 'chat', 'spiel', 'floete', 'sudoku', 'abfall'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'wuerfel';
+  const t = ['wuerfel', 'einkauf', 'aufgaben', 'termine', 'chat', 'spiel', 'floete', 'sudoku', 'abfall', 'haeusle'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'wuerfel';
   document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('show', s.dataset.v === t));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
   if (t === 'spiel') gShow(); else gPause(true);
@@ -1311,6 +1363,7 @@ const start = () => {
   store.sub('items', a => { clearTimeout(timer); items = a; drawItems(); });
   store.sub('chores', a => { chores = a; drawChores(); });
   store.sub('chat', a => { msgs = a; drawChat(); });
+  store.sub('haus', a => { haus = a; drawHaus(); });
   store.sub('seen', a => { seenL = a; drawChat(); });
   store.sub('events', a => { events = a; drawWeek(); });
   store.sub('pins', a => { pins = a; drawPins(); });

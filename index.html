@@ -34,12 +34,6 @@ button{cursor:pointer}
 .hphoto{position:absolute;right:18px;top:16px;width:72px;height:76px;padding:0;border:3px solid #fff;border-radius:18px;overflow:hidden;background:#1c1c1c;color:#bbb;font:700 12px/1.3 Manrope,sans-serif;box-shadow:0 6px 18px rgb(0 0 0/.55);transform:rotate(3deg);transition:transform .2s}
 .hphoto:hover{transform:rotate(0) scale(1.04)}
 .brand>h1,.brand>.me,nav{position:relative;z-index:1}
-.ny{width:min(280px,70vw);height:auto;margin:-6px auto -10px 0;overflow:visible;pointer-events:none}
-.ny[hidden]{display:none}
-.nyr{animation:nyup 2.6s cubic-bezier(.2,.7,.3,1) infinite;animation-delay:var(--d)}
-@keyframes nyup{0%{transform:translateY(40px);opacity:0}15%{opacity:1}55%{transform:translateY(-30px);opacity:1}60%,100%{transform:translateY(-30px);opacity:0}}
-.nyb{animation-delay:var(--d)!important;fill:var(--c);stroke:var(--c);stroke-width:0;animation:nyburst 2.6s ease-out infinite;animation-delay:var(--d);transform-box:fill-box;transform-origin:center}
-@keyframes nyburst{0%,55%{r:0;opacity:0;stroke-width:0}58%{r:2;opacity:1;stroke-width:3;stroke-dasharray:2 3}85%{r:20;opacity:.9;stroke-width:2.5;fill-opacity:0}100%{r:25;opacity:0;fill-opacity:0}}
 .hphoto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 @media (min-width:700px){.hphoto{width:96px;height:100px;top:14px}.brand{padding-right:112px}}
 h1{margin:0;font:800 clamp(24px,5.5vw,32px)/1.05 Manrope,sans-serif;letter-spacing:-.02em}
@@ -59,7 +53,7 @@ h1{margin:0;font:800 clamp(24px,5.5vw,32px)/1.05 Manrope,sans-serif;letter-spaci
 @keyframes glow{50%{box-shadow:0 0 0 3px #ff1f1f,0 0 22px 8px rgb(255 31 31/.95)}}
 .crown{position:absolute;left:50%;top:-19px;width:30px;height:22px;transform:translateX(-50%) rotate(-10deg);filter:drop-shadow(0 2px 3px rgb(0 0 0/.45));pointer-events:none;animation:crown .5s ease}
 @keyframes crown{from{transform:translate(-50%,-10px) rotate(-30deg) scale(.4);opacity:0}}
-.medal{position:absolute;left:-12px;bottom:-12px;width:22px;height:28px;filter:drop-shadow(0 2px 3px rgb(0 0 0/.5));pointer-events:none;animation:crown .5s ease}
+.medal{position:absolute;right:-9px;bottom:-14px;width:22px;height:28px;filter:drop-shadow(0 2px 3px rgb(0 0 0/.5));pointer-events:none;animation:crown .5s ease}
 .crown.silver{left:auto;right:-15px;top:-13px;width:24px;height:18px;transform:rotate(24deg);animation:crown2 .5s ease}
 @keyframes crown2{from{transform:translateY(-10px) rotate(50deg) scale(.4);opacity:0}}
 .me{padding-top:12px}
@@ -76,9 +70,7 @@ nav b#cChat{background:#ff3b30;color:#fff;font-weight:800;box-shadow:0 0 0 2px v
 #status{font-size:15px;color:var(--mut);max-width:880px;margin:10px auto 0;padding:0 18px;min-height:20px}
 </style>
 <header class="top"><div class="in">
-<div class="brand"><h1>thats app</h1><svg class="ny" id="ny" viewBox="0 0 300 90" aria-label="Frohes neues Jahr 2027" role="img">
-<defs><linearGradient id="nyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#d98c00"/></linearGradient></defs><g class="nyr" style="--d:0s"><path d="M30 88 L30 66" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="M24 68 L30 46 L36 68 Z" fill="#ff5a4e"/><path d="M24 68 L21 74 L27 70 M36 68 L39 74 L33 70" fill="#ff5a4e" stroke="#ff5a4e" stroke-width="1.5"/></g><circle cx="30" cy="20" r="1" class="nyb" style="--c:#ff5a4e;--d:0s"/><g class="nyr" style="--d:0.9s"><path d="M272 88 L272 66" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="M266 68 L272 46 L278 68 Z" fill="#4c7dff"/><path d="M266 68 L263 74 L269 70 M278 68 L281 74 L275 70" fill="#4c7dff" stroke="#4c7dff" stroke-width="1.5"/></g><circle cx="272" cy="16" r="1" class="nyb" style="--c:#4c7dff;--d:0.9s"/><g class="nyr" style="--d:1.7s"><path d="M246 88 L246 66" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="M240 68 L246 46 L252 68 Z" fill="#17b897"/><path d="M240 68 L237 74 L243 70 M252 68 L255 74 L249 70" fill="#17b897" stroke="#17b897" stroke-width="1.5"/></g><circle cx="246" cy="24" r="1" class="nyb" style="--c:#17b897;--d:1.7s"/><g class="nyr" style="--d:2.3s"><path d="M56 88 L56 66" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="M50 68 L56 46 L62 68 Z" fill="#ffc21a"/><path d="M50 68 L47 74 L53 70 M62 68 L65 74 L59 70" fill="#ffc21a" stroke="#ffc21a" stroke-width="1.5"/></g><circle cx="56" cy="14" r="1" class="nyb" style="--c:#ffc21a;--d:2.3s"/><text x="150" y="66" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="54" fill="url(#nyg)" letter-spacing="1">2027</text>
-</svg><button type="button" class="hphoto" id="hPhoto" aria-label="Familienfoto ändern" title="Familienfoto ändern"><span>📷<br>Foto</span></button><input type="file" id="hPhotoIn" accept="image/*" hidden>
+<div class="brand"><h1>thats app</h1><button type="button" class="hphoto" id="hPhoto" aria-label="Familienfoto ändern" title="Familienfoto ändern"><span>📷<br>Foto</span></button><input type="file" id="hPhotoIn" accept="image/*" hidden>
 <div class="me"><div class="me" id="me"><span>Ich bin</span></div><button class="inst" id="inst" type="button">Als App installieren</button></div></div>
 <nav id="nav"><a href="#wuerfel" data-t="wuerfel">Home</a><a href="#einkauf" data-t="einkauf">Artikel <b id="cItems"></b></a><a href="#aufgaben" data-t="aufgaben">Aufgaben <b id="cChores"></b></a><a href="#termine" data-t="termine">Termine <b id="cEv"></b></a><a href="#chat" data-t="chat">Chat <b id="cChat"></b></a><a href="#spiel" data-t="spiel">Klötzchen</a><a href="#floete" data-t="floete">Panflöte</a><a href="#sudoku" data-t="sudoku">Sudoku</a><a href="#haeusle" data-t="haeusle">Häusle</a><a href="#abfall" data-t="abfall">Abfall</a></nav>
 </div></header>
@@ -589,7 +581,6 @@ function fbLogin() {
   }
   return new Promise(res => { resolve = res; onAuthStateChanged(fbAuth, check); });
 }
-{ const d = new Date(), e = document.getElementById('ny'); if (e && (d.getFullYear() !== 2027 || d.getMonth() > 0 || d.getDate() > 6)) e.hidden = true; }
 if ('serviceWorker' in navigator) addEventListener('load', () => {
   const had = !!navigator.serviceWorker.controller; let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
@@ -634,7 +625,9 @@ function drawMe() {
   const crown = '<svg class="crown" viewBox="0 0 30 22" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#f5b800"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs><path d="M2 8l6 5 7-11 7 11 6-5-3 12H5z" fill="url(#gold)" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/><circle cx="2" cy="7" r="2" fill="#ffd23f"/><circle cx="15" cy="2" r="2" fill="#ffd23f"/><circle cx="28" cy="7" r="2" fill="#ffd23f"/><rect x="5" y="17" width="20" height="3" fill="#b07800"/></svg>';
   const rek = hiscore?.name || '';
   const sp = (() => { try { return sPts; } catch { return {}; } })(), spMax = Math.max(0, ...Object.values(sp));
-  const sm = n => spMax > 0 && sp[n] === spMax;
+  const sb = (() => { try { return sBest; } catch { return {}; } })(), bc = {}; for (const v of Object.values(sb || {})) if (v?.name) bc[v.name] = (bc[v.name] || 0) + 1;
+  const bcMax = Math.max(0, ...Object.values(bc));
+  const sm = n => spMax > 0 ? sp[n] === spMax : bcMax > 0 && bc[n] === bcMax;
   const medal = '<svg class="medal" viewBox="0 0 22 28" aria-hidden="true"><path d="M5 0h5l2 9-4 3zM17 0h-5l-2 9 4 3z" fill="#ff5a4e"/><path d="M8 0h2l1 9-2 1zM14 0h-2l-1 9 2 1z" fill="#4c7dff"/><circle cx="11" cy="18" r="8.5" fill="#f5b800" stroke="#8a5a00" stroke-width="1.2"/><circle cx="11" cy="18" r="5.5" fill="none" stroke="#fff2b0" stroke-width="1"/><path d="M11 14.2l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" fill="#fff2b0"/></svg>';
   const silver = '<svg class="crown silver" viewBox="0 0 30 22" aria-hidden="true"><defs><linearGradient id="silv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c9ced6"/><stop offset="1" stop-color="#8a9099"/></linearGradient></defs><path d="M2 8l6 5 7-11 7 11 6-5-3 12H5z" fill="url(#silv)" stroke="#5c626b" stroke-width="1.2" stroke-linejoin="round"/><circle cx="2" cy="7" r="2" fill="#e8ebef"/><circle cx="15" cy="2" r="2" fill="#e8ebef"/><circle cx="28" cy="7" r="2" fill="#e8ebef"/><rect x="5" y="17" width="20" height="3" fill="#7d838c"/></svg>';
   $('me').innerHTML = '<span>Ich bin</span>' + NAMES.map(n => `<button type="button" data-n="${n}" class="p-${n} ${n === me ? 'on' : ''} ${busyN.has(n) ? 'task' : ''}" aria-label="${n}${n === king ? ', hat zuletzt eine Aufgabe erledigt' : ''}${busyN.has(n) ? ', hat offene Aufgaben' : ''}${n === rek ? ', hat den Klötzchen-Rekord' : ''}${sm(n) ? ', Sudokumeister' : ''}" title="${n}${n === king ? ' – hat zuletzt erledigt: ' + esc(kText) : ''}">${n === king ? crown : ''}${n === rek ? silver : ''}${sm(n) ? medal : ''}${n[0]}</button>`).join('');
@@ -1397,7 +1390,7 @@ const start = () => {
   store.sub('seen', a => { seenL = a; drawChat(); });
   store.sub('events', a => { events = a; drawWeek(); });
   store.sub('pins', a => { pins = a; drawPins(); });
-  store.sub('state', a => { const sb = a.find(x => x.id === 'sudoku'); if (sb?.best) { sBest = sb.best; if (location.hash === '#sudoku') sDraw(); } setHeadPhoto(a.find(x => x.id === 'headphoto'));
+  store.sub('state', a => { const sb = a.find(x => x.id === 'sudoku'); if (sb?.best) { sBest = sb.best; if (location.hash === '#sudoku') sDraw(); drawMe(); } setHeadPhoto(a.find(x => x.id === 'headphoto'));
   crownState = a.find(x => x.id === 'crown') || null; hiscore = a.find(x => x.id === 'hiscore') || null; showBest(); drawMe(); const s = a.find(x => x.id === 'dice'); if (!s) return; window.__dice = s; if (onDice) onDice(s); else if (s.rid !== lastDice) { lastDice = null; showResult(s); } });
 };
 drawItems(); drawChores(); drawWeek();

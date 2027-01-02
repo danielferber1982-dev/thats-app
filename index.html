@@ -59,6 +59,7 @@ h1{margin:0;font:800 clamp(24px,5.5vw,32px)/1.05 Manrope,sans-serif;letter-spaci
 @keyframes glow{50%{box-shadow:0 0 0 3px #ff1f1f,0 0 22px 8px rgb(255 31 31/.95)}}
 .crown{position:absolute;left:50%;top:-19px;width:30px;height:22px;transform:translateX(-50%) rotate(-10deg);filter:drop-shadow(0 2px 3px rgb(0 0 0/.45));pointer-events:none;animation:crown .5s ease}
 @keyframes crown{from{transform:translate(-50%,-10px) rotate(-30deg) scale(.4);opacity:0}}
+.medal{position:absolute;left:-12px;bottom:-12px;width:22px;height:28px;filter:drop-shadow(0 2px 3px rgb(0 0 0/.5));pointer-events:none;animation:crown .5s ease}
 .crown.silver{left:auto;right:-15px;top:-13px;width:24px;height:18px;transform:rotate(24deg);animation:crown2 .5s ease}
 @keyframes crown2{from{transform:translateY(-10px) rotate(50deg) scale(.4);opacity:0}}
 .me{padding-top:12px}
@@ -425,12 +426,18 @@ details summary::-webkit-details-marker{display:none}
 .stools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,520px)}
 .stools button{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--soft);font-weight:800;font-size:16px}
 .stools button.on{background:#ffc21a;border-color:#ffc21a;color:#111}
+.sboard{width:min(100%,520px);display:grid;gap:6px;border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.sboard h3{margin:0 0 2px;font:800 18px Manrope,sans-serif}
+.sbr{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:800}
+.sbr i{display:block;height:14px;border-radius:99px;background:var(--p);min-width:4px}
+.sbr small{color:var(--mut);font-weight:700}
 .swin{font:800 24px/1.2 Manrope,sans-serif;text-align:center;padding:10px 16px;border-radius:16px;background:#17b897;color:#04231b}
 .swin[hidden]{display:none}
 </style>
 <section data-v="sudoku">
 <div class="sud">
 <div class="sbar" id="sLvl"><button type="button" data-l="leicht">Leicht</button><button type="button" data-l="mittel">Mittel</button><button type="button" data-l="schwer">Schwer</button></div>
+<div class="sboard" id="sBoard"></div>
 <div class="sinfo"><span>Zeit <b id="sTime">0:00</b></span><span>Fehler <b id="sErr">0</b></span><span>Rekord <b id="sBest">–</b></span></div>
 <div class="swin" id="sWin" hidden></div>
 <div id="sGrid" role="grid" aria-label="Sudoku-Feld"></div>
@@ -623,8 +630,11 @@ function drawMe() {
   const busyN = new Set((() => { try { return chores; } catch { return []; } })().filter(o => !o.done && o.who).map(o => o.who));
   const crown = '<svg class="crown" viewBox="0 0 30 22" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#f5b800"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs><path d="M2 8l6 5 7-11 7 11 6-5-3 12H5z" fill="url(#gold)" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/><circle cx="2" cy="7" r="2" fill="#ffd23f"/><circle cx="15" cy="2" r="2" fill="#ffd23f"/><circle cx="28" cy="7" r="2" fill="#ffd23f"/><rect x="5" y="17" width="20" height="3" fill="#b07800"/></svg>';
   const rek = hiscore?.name || '';
+  const sp = (() => { try { return sPts; } catch { return {}; } })(), spMax = Math.max(0, ...Object.values(sp));
+  const sm = n => spMax > 0 && sp[n] === spMax;
+  const medal = '<svg class="medal" viewBox="0 0 22 28" aria-hidden="true"><path d="M5 0h5l2 9-4 3zM17 0h-5l-2 9 4 3z" fill="#ff5a4e"/><path d="M8 0h2l1 9-2 1zM14 0h-2l-1 9 2 1z" fill="#4c7dff"/><circle cx="11" cy="18" r="8.5" fill="#f5b800" stroke="#8a5a00" stroke-width="1.2"/><circle cx="11" cy="18" r="5.5" fill="none" stroke="#fff2b0" stroke-width="1"/><path d="M11 14.2l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" fill="#fff2b0"/></svg>';
   const silver = '<svg class="crown silver" viewBox="0 0 30 22" aria-hidden="true"><defs><linearGradient id="silv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c9ced6"/><stop offset="1" stop-color="#8a9099"/></linearGradient></defs><path d="M2 8l6 5 7-11 7 11 6-5-3 12H5z" fill="url(#silv)" stroke="#5c626b" stroke-width="1.2" stroke-linejoin="round"/><circle cx="2" cy="7" r="2" fill="#e8ebef"/><circle cx="15" cy="2" r="2" fill="#e8ebef"/><circle cx="28" cy="7" r="2" fill="#e8ebef"/><rect x="5" y="17" width="20" height="3" fill="#7d838c"/></svg>';
-  $('me').innerHTML = '<span>Ich bin</span>' + NAMES.map(n => `<button type="button" data-n="${n}" class="p-${n} ${n === me ? 'on' : ''} ${busyN.has(n) ? 'task' : ''}" aria-label="${n}${n === king ? ', hat zuletzt eine Aufgabe erledigt' : ''}${busyN.has(n) ? ', hat offene Aufgaben' : ''}${n === rek ? ', hat den Klötzchen-Rekord' : ''}" title="${n}${n === king ? ' – hat zuletzt erledigt: ' + esc(kText) : ''}">${n === king ? crown : ''}${n === rek ? silver : ''}${n[0]}</button>`).join('');
+  $('me').innerHTML = '<span>Ich bin</span>' + NAMES.map(n => `<button type="button" data-n="${n}" class="p-${n} ${n === me ? 'on' : ''} ${busyN.has(n) ? 'task' : ''}" aria-label="${n}${n === king ? ', hat zuletzt eine Aufgabe erledigt' : ''}${busyN.has(n) ? ', hat offene Aufgaben' : ''}${n === rek ? ', hat den Klötzchen-Rekord' : ''}${sm(n) ? ', Sudokumeister' : ''}" title="${n}${n === king ? ' – hat zuletzt erledigt: ' + esc(kText) : ''}">${n === king ? crown : ''}${n === rek ? silver : ''}${sm(n) ? medal : ''}${n[0]}</button>`).join('');
 }
 $('me').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || meLocked) return; me = b.dataset.n; ls.set('ferber-me', me); drawMe(); status(); if (typeof drawChat === 'function' && msgs) drawChat(); });
 drawMe();
@@ -632,7 +642,7 @@ drawMe();
 
 // ---------- Speicher (geteilt über db, sonst nur dieses Gerät)
 let db = null, live = false;
-const local = { data: { items: {}, chores: {}, state: {}, chat: {}, events: {}, home: {}, haus: {} }, subs: {} };
+const local = { data: { items: {}, chores: {}, state: {}, chat: {}, events: {}, home: {}, haus: {}, sudokupts: {} }, subs: {} };
 try { const s = JSON.parse(ls.get('ferber-local') || 'null'); if (s) local.data = s; } catch {}
 const fire = col => { (local.subs[col] || []).forEach(f => f(Object.values(local.data[col] || {}))); ls.set('ferber-local', JSON.stringify(local.data)); };
 const store = {
@@ -895,7 +905,9 @@ drawEvForm();
 setInterval(() => { drawEvForm(); drawWeek(); }, 10 * 60 * 1000);
 
 // ---------- Sudoku
-let sState = null, sSel = -1, sNotes = false, sTimer = null, sBest = {};
+let sState = null, sSel = -1, sNotes = false, sTimer = null, sBest = {}, sPts = {};
+const sBase = { leicht: 10, mittel: 20, schwer: 30 };
+const sScore = S => Math.max(5, (sBase[S.lvl] || 10) - 2 * (S.err || 0) - 3 * (S.hints || 0));
 const sHoles = { leicht: 38, mittel: 48, schwer: 55 };
 function sShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function sOk(b, i, v) { const r = Math.floor(i / 9), c = i % 9, br = r - r % 3, bc = c - c % 3;
@@ -920,7 +932,14 @@ function sDraw() {
   $('sErr').textContent = S.err; $('sTime').textContent = sFmt(S.secs); $('sNote').classList.toggle('on', sNotes);
   document.querySelectorAll('#sLvl button').forEach(b => b.classList.toggle('on', b.dataset.l === S.lvl));
   const bs = sBest[S.lvl]; $('sBest').textContent = bs ? sFmt(bs.secs) + ' ' + bs.name : '–';
-  $('sWin').hidden = !S.done; if (S.done) $('sWin').textContent = 'Geschafft in ' + sFmt(S.secs) + '! Neues Spiel? Stufe oben wählen.';
+  $('sWin').hidden = !S.done; if (S.done) $('sWin').textContent = 'Geschafft in ' + sFmt(S.secs) + (S.won ? ' · +' + S.won + ' Punkte' : '') + '! Neues Spiel? Stufe oben wählen.';
+  drawSPts();
+}
+let sGames = {};
+function drawSPts() {
+  const mx = Math.max(1, ...NAMES.map(n => sPts[n] || 0)), top = Math.max(0, ...NAMES.map(n => sPts[n] || 0));
+  $('sBoard').innerHTML = '<h3>🏅 Sudokumeister</h3>' + NAMES.slice().sort((a, b) => (sPts[b] || 0) - (sPts[a] || 0)).map(n => `<div class="sbr p-${n}"><span>${n}${top > 0 && (sPts[n] || 0) === top ? ' 🏅' : ''}</span><i style="width:${Math.round(100 * (sPts[n] || 0) / mx)}%"></i><small>${sPts[n] || 0} P · ${sGames[n] || 0} Spiele</small></div>`).join('')
+    + '<small style="color:var(--mut);font-weight:600">Punkte je gelöstem Rätsel: Leicht 10, Mittel 20, Schwer 30, minus 2 je Fehler und 3 je Tipp (mind. 5)</small>';
 }
 function sNew(lvl) { sState = sMake(lvl); sSel = -1; sSave(); sDraw(); }
 function sSet(n) { const S = sState; if (!S || S.done || sSel < 0 || S.giv[sSel]) return;
@@ -929,7 +948,8 @@ function sSet(n) { const S = sState; if (!S || S.done || sSel < 0 || S.giv[sSel]
     if (n && n !== S.sol[sSel]) S.err++;
     if (n && n === S.sol[sSel]) { const r = Math.floor(sSel / 9), c = sSel % 9;
       for (let k = 0; k < 81; k++) { const kr = Math.floor(k / 9), kc = k % 9; if (kr === r || kc === c || (Math.floor(kr / 3) === Math.floor(r / 3) && Math.floor(kc / 3) === Math.floor(c / 3))) S.notes[k] = S.notes[k].filter(x => x !== n); } }
-    if (S.cur.every((v, i) => v === S.sol[i])) { S.done = true; chime();
+    if (S.cur.every((v, i) => v === S.sol[i])) { S.done = true; chime(); S.won = sScore(S);
+      if (me) store.set('sudokupts', { id: me, pts: (sPts[me] || 0) + S.won, games: ((sGames[me] || 0) + 1), at: Date.now() });
       const b = sBest[S.lvl]; if (!b || S.secs < b.secs) store.set('state', { id: 'sudoku', best: { ...sBest, [S.lvl]: { secs: S.secs, name: me || 'Jemand' } }, at: Date.now() }); } }
   sSave(); sDraw(); }
 $('sGrid').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; sSel = +b.dataset.i; sDraw(); });
@@ -938,7 +958,7 @@ $('sDel').addEventListener('click', () => sSet(0));
 $('sNote').addEventListener('click', () => { sNotes = !sNotes; sDraw(); });
 $('sHint').addEventListener('click', () => { const S = sState; if (!S || S.done) return;
   let i = sSel >= 0 && !S.giv[sSel] && S.cur[sSel] !== S.sol[sSel] ? sSel : S.cur.findIndex((v, k) => v !== S.sol[k]); if (i < 0) return;
-  sSel = i; const nt = sNotes; sNotes = false; sSet(S.sol[i]); sNotes = nt; });
+  sSel = i; S.hints = (S.hints || 0) + 1; const nt = sNotes; sNotes = false; sSet(S.sol[i]); sNotes = nt; });
 $('sLvl').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return;
   if (sState && !sState.done && sState.cur.some((v, i) => v && !sState.giv[i]) && b.dataset.l === sState.lvl && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Neu starten?'; setTimeout(() => { delete b.dataset.sure; b.textContent = b.dataset.l[0].toUpperCase() + b.dataset.l.slice(1); }, 3000); return; }
   delete b.dataset.sure; b.textContent = b.dataset.l[0].toUpperCase() + b.dataset.l.slice(1); sNew(b.dataset.l); });
@@ -1364,6 +1384,7 @@ const start = () => {
   store.sub('chores', a => { chores = a; drawChores(); });
   store.sub('chat', a => { msgs = a; drawChat(); });
   store.sub('haus', a => { haus = a; drawHaus(); });
+  store.sub('sudokupts', a => { sPts = {}; sGames = {}; for (const o of a) { sPts[o.id] = o.pts || 0; sGames[o.id] = o.games || 0; } drawSPts(); drawMe(); });
   store.sub('seen', a => { seenL = a; drawChat(); });
   store.sub('events', a => { events = a; drawWeek(); });
   store.sub('pins', a => { pins = a; drawPins(); });
